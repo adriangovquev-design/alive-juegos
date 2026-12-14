@@ -1823,7 +1823,7 @@ wss.on('connection', (ws, req) => {
       const info = currentRoom.players.get(ws);
       if (!info) return;
       const { e, to } = data || {};
-      const EMOTES = ['tomate', 'cerveza', 'rosa', 'aplauso', 'risa', 'enfado', 'pez', 'tiburon', 'fuego', 'beso', 'llorar', 'pensar', 'corazon', 'huevo', 'gallina', 'trofeo', 'f_buena', 'f_suerte', 'f_gracias', 'f_gg', 'f_rapido', 'f_ups'];
+      const EMOTES = ['tomate', 'cerveza', 'rosa', 'aplauso', 'risa', 'enfado', 'pez', 'tiburon', 'fuego', 'beso', 'llorar', 'pensar', 'corazon', 'huevo', 'gallina', 'trofeo', 'dinero', 'payaso', 'fiesta', 'explota', 'billetes', 'cien', 'f_buena', 'f_suerte', 'f_gracias', 'f_gg', 'f_rapido', 'f_ups'];
       if (!EMOTES.includes(e)) return;
       const destino = Number.isInteger(to) ? to : -1;
       if (destino !== -1 && !roomPlayersList(currentRoom).some(p => p.index === destino)) return;
