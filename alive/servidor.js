@@ -46,7 +46,10 @@ async function crearAlmacen() {
     let pendiente = null, enCurso = Promise.resolve();
     const escribir = async () => {
       pendiente = null;
-      const v = zlib.gzipSync(JSON.stringify(Object.fromEntries(datos))).toString('base64');
+      let v = zlib.gzipSync(JSON.stringify(Object.fromEntries(datos))).toString('base64');
+      // Tope sostenible: una variable de Render ≤ 90.000 caracteres. Si se acerca, se recortan los movimientos más viejos (los saldos nunca).
+      while (v.length > 90000) { const m = [...datos.keys()].filter(k => k.startsWith('m:')).sort(); if (m.length < 50) break; for (const k of m.slice(0, Math.ceil(m.length / 4))) datos.delete(k); v = zlib.gzipSync(JSON.stringify(Object.fromEntries(datos))).toString('base64'); }
+      if (v.length > 120000) { console.error('[cartera] demasiado grande para guardar:', v.length); return; }
       for (let i = 0; i < 6; i++) {
         try { const r = await fetch(url, { method: 'PUT', headers: cab, body: JSON.stringify({ value: v }) }); if (r.ok) return; throw new Error('HTTP ' + r.status); }
         catch (e) { console.error('[cartera] guardado Render', e.message); await new Promise(r => setTimeout(r, 1500 * (i + 1))); }
@@ -85,23 +88,46 @@ async function crearAlmacen() {
 
 // --------- Registro de actividad (Adrián 14-dic 12:54) ---------
 // Apuntes del móvil (POST /api/alive/registro, sin sesión, con freno por IP) y del propio servidor.
-// Se guardan en la variable REGISTRO_DATOS del servicio (gzip+base64, como mucho ~300 KB) o en un archivo en local.
+// Se guardan en variables del servicio REGISTRO_DATOS_0..5 (gzip+base64, ≤ 90.000 caracteres cada una) o en un archivo en local.
 // La tarea diaria de Claude los recoge (GET con REGISTRO_CLAVE), los sube a GitHub y Drive y los marca como recogidos.
 function crearRegistro() {
   const zlib = require('zlib'); let apuntes = [], perdidos = 0, listo, guardarR;
-  const MAXB = 300 * 1024;
   const comprimir = () => zlib.gzipSync(JSON.stringify({ apuntes, perdidos })).toString('base64');
   if (process.env.CARTERA_RENDER_CLAVE && process.env.CARTERA_RENDER_SERVICIO) {
-    const url = `https://api.render.com/v1/services/${process.env.CARTERA_RENDER_SERVICIO}/env-vars/REGISTRO_DATOS`;
+    // Sostenible (Adrián 13:23): cada variable de Render ≤ 90.000 caracteres (Linux no arranca un proceso con una variable de
+    // entorno de más de 128 KB) y como mucho 6 trozos (REGISTRO_DATOS_0..5, ~540 KB comprimidos ≈ 30.000 apuntes).
+    // Si se llena antes de la recogida diaria, se descarta lo más viejo y se cuenta en «perdidos»; nunca falla el servidor.
+    const base = `https://api.render.com/v1/services/${process.env.CARTERA_RENDER_SERVICIO}/env-vars/`;
     const cab = { authorization: 'Bearer ' + process.env.CARTERA_RENDER_CLAVE, 'content-type': 'application/json' };
-    listo = (async () => { try { const r = await fetch(url, { headers: cab }); if (r.ok) { const v = (await r.json()).value || ''; if (v) { const d = JSON.parse(zlib.gunzipSync(Buffer.from(v, 'base64')).toString()); apuntes = d.apuntes || []; perdidos = d.perdidos || 0; } } } catch (e) { console.error('[registro] lectura', e.message); } })();
+    const TROZO = 90000, TROZOS = 6; let enRender = 0;
+    listo = (async () => {
+      try {
+        let v = '';
+        for (let k = 0; k < TROZOS + 2; k++) { const r = await fetch(base + (process.env.REGISTRO_VAR || 'REGISTRO_DATOS') + '_' + k, { headers: cab }); if (!r.ok) break; v += (await r.json()).value || ''; enRender = k + 1; }
+        if (!process.env.REGISTRO_VAR) { // versión anterior: una sola variable REGISTRO_DATOS; se lee si no hay trozos y se borra
+          const r = await fetch(base + 'REGISTRO_DATOS', { headers: cab });
+          if (r.ok) { const w = (await r.json()).value || ''; if (!v && w) { v = w; enRender = 0; } }
+          if (r.ok) setTimeout(() => guardarR(), 1000), setTimeout(() => fetch(base + 'REGISTRO_DATOS', { method: 'DELETE', headers: cab }).catch(() => {}), 45000);
+        }
+        if (v) { const d = JSON.parse(zlib.gunzipSync(Buffer.from(v, 'base64')).toString()); apuntes = d.apuntes || []; perdidos = d.perdidos || 0; }
+      } catch (e) { console.error('[registro] lectura', e.message); }
+    })();
     let pend = null;
-    guardarR = () => { if (pend) return; pend = setTimeout(async () => { pend = null; let v = comprimir(); while (v.length > MAXB && apuntes.length > 100) { const q = Math.ceil(apuntes.length / 5); apuntes.splice(0, q); perdidos += q; v = comprimir(); } for (let i = 0; i < 4; i++) { try { const r = await fetch(url, { method: 'PUT', headers: cab, body: JSON.stringify({ value: v }) }); if (r.ok) return; } catch {} await new Promise(r => setTimeout(r, 2000 * (i + 1))); } }, 10000); };
+    guardarR = () => { if (pend) return; pend = setTimeout(async () => {
+      pend = null; let v = comprimir();
+      while (v.length > TROZO * TROZOS && apuntes.length > 50) { const q = Math.ceil(apuntes.length / 5); apuntes.splice(0, q); perdidos += q; v = comprimir(); }
+      const trozos = []; for (let k = 0; k < v.length; k += TROZO) trozos.push(v.slice(k, k + TROZO));
+      try {
+        for (let k = 0; k < trozos.length; k++) { let ok = false; for (let i = 0; i < 3 && !ok; i++) { try { ok = (await fetch(base + (process.env.REGISTRO_VAR || 'REGISTRO_DATOS') + '_' + k, { method: 'PUT', headers: cab, body: JSON.stringify({ value: trozos[k] }) })).ok; } catch {} if (!ok) await new Promise(r => setTimeout(r, 2000 * (i + 1))); } }
+        for (let k = trozos.length; k < enRender; k++) await fetch(base + (process.env.REGISTRO_VAR || 'REGISTRO_DATOS') + '_' + k, { method: 'DELETE', headers: cab }).catch(() => {});
+        enRender = trozos.length;
+      } catch (e) { console.error('[registro] guardado', e.message); }
+    }, 30000); };
   } else {
     const archivo = path.join(__dirname, '..', 'datos', 'registro.json');
     try { const d = JSON.parse(fs.readFileSync(archivo, 'utf8')); apuntes = d.apuntes || []; perdidos = d.perdidos || 0; } catch {}
     listo = Promise.resolve();
-    guardarR = () => { try { fs.mkdirSync(path.dirname(archivo), { recursive: true }); fs.writeFileSync(archivo, JSON.stringify({ apuntes, perdidos })); } catch {} };
+    guardarR = () => { if (apuntes.length > 30000) { const q = apuntes.length - 30000; apuntes.splice(0, q); perdidos += q; } try { fs.mkdirSync(path.dirname(archivo), { recursive: true }); fs.writeFileSync(archivo, JSON.stringify({ apuntes, perdidos })); } catch {} };
   }
   const vistos = new Set(apuntes.map(a => a.id));
   const limpio = x => typeof x === 'string' ? x.slice(0, 300) : (typeof x === 'number' || typeof x === 'boolean' || x === null) ? x : undefined;

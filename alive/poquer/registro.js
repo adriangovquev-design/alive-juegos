@@ -1,14 +1,17 @@
 // A'LIVE · Registro de actividad (Adrián 14-dic 12:54): todo lo que pasa en la app, para revisar que funciona y corregir fallos.
-// - Se guarda primero en el móvil (cola en localStorage, hasta 3.000 apuntes); si no hay internet, espera.
+// - Se guarda primero en el móvil (cola en localStorage, hasta 800 apuntes por apartado, ~250 KB); si no hay internet, espera.
+// - Sostenible (Adrián 13:23): topes en el móvil, un mismo aviso repetido se apunta como mucho 5 veces por minuto,
+//   y si el móvil no tiene sitio se queda con los 100 más recientes sin romper nada de la app.
 // - Cuando hay conexión se manda al servidor de juegos (/api/alive/registro), que lo guarda; una tarea diaria lo copia a GitHub y a Drive.
 // - Nunca se apuntan PIN, fichas de sesión ni textos escritos por la persona: solo pantallas, acciones, errores, conexión y rendimiento.
-const MAX = 3000, VERSION = '0.1-20261214', SERVIDOR = 'https://alive-juegos.onrender.com';
+const MAX = 800, VERSION = '0.1-20261214', SERVIDOR = 'https://alive-juegos.onrender.com';
 let CLAVE = 'alive-registro-cola', ambito = 'poquer';
 let cola = [];
 const cargar = () => { try { cola = JSON.parse(localStorage.getItem(CLAVE) || '[]'); if (!Array.isArray(cola)) cola = []; } catch { cola = []; } };
 let base = '', usuario = 'anonimo', enviando = false;
 const sesion = Math.random().toString(36).slice(2, 10);
-const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(cola.slice(-MAX))); } catch { cola = cola.slice(-Math.floor(MAX / 2)); } };
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(cola.slice(-MAX))); } catch { cola = cola.slice(-100); try { localStorage.setItem(CLAVE, JSON.stringify(cola)); } catch { try { localStorage.removeItem(CLAVE); } catch {} } } };
+const repes = new Map(); // freno de avisos repetidos (bucles de error)
 const limpio = v => { // quita lo que nunca se apunta y acorta
   if (v == null) return v;
   if (typeof v === 'string') return v.slice(0, 300);
@@ -19,6 +22,9 @@ const limpio = v => { // quita lo que nunca se apunta y acorta
 };
 export function cambiarUsuario(u) { usuario = String(u || 'anonimo').slice(0, 40); try { localStorage.setItem('alive-usuario', usuario); } catch {} }
 export function registrar(tipo, datos) {
+  const firma = tipo + '|' + (datos && (datos.msg || datos.que || datos.code || '')), ahora = Date.now(), r = repes.get(firma) || { n: 0, t: ahora };
+  if (ahora - r.t > 60000) { r.n = 0; r.t = ahora; } r.n++; repes.set(firma, r); if (repes.size > 200) repes.clear();
+  if (r.n > 5 && /error|lento|excepcion|sin_conexion/.test(tipo)) return;
   cola.push({ a: ambito, id: sesion + '.' + (Date.now().toString(36)) + Math.random().toString(36).slice(2, 5), t: Date.now(), u: usuario, s: sesion, v: VERSION, tipo: String(tipo).slice(0, 40), d: limpio(datos), red: navigator.onLine ? 1 : 0 });
   if (cola.length > MAX) cola.splice(0, cola.length - MAX);
   guardar();
