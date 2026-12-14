@@ -83,6 +83,44 @@ async function crearAlmacen() {
   return storage;
 }
 
+// --------- Registro de actividad (Adrián 14-dic 12:54) ---------
+// Apuntes del móvil (POST /api/alive/registro, sin sesión, con freno por IP) y del propio servidor.
+// Se guardan en la variable REGISTRO_DATOS del servicio (gzip+base64, como mucho ~300 KB) o en un archivo en local.
+// La tarea diaria de Claude los recoge (GET con REGISTRO_CLAVE), los sube a GitHub y Drive y los marca como recogidos.
+function crearRegistro() {
+  const zlib = require('zlib'); let apuntes = [], perdidos = 0, listo, guardarR;
+  const MAXB = 300 * 1024;
+  const comprimir = () => zlib.gzipSync(JSON.stringify({ apuntes, perdidos })).toString('base64');
+  if (process.env.CARTERA_RENDER_CLAVE && process.env.CARTERA_RENDER_SERVICIO) {
+    const url = `https://api.render.com/v1/services/${process.env.CARTERA_RENDER_SERVICIO}/env-vars/REGISTRO_DATOS`;
+    const cab = { authorization: 'Bearer ' + process.env.CARTERA_RENDER_CLAVE, 'content-type': 'application/json' };
+    listo = (async () => { try { const r = await fetch(url, { headers: cab }); if (r.ok) { const v = (await r.json()).value || ''; if (v) { const d = JSON.parse(zlib.gunzipSync(Buffer.from(v, 'base64')).toString()); apuntes = d.apuntes || []; perdidos = d.perdidos || 0; } } } catch (e) { console.error('[registro] lectura', e.message); } })();
+    let pend = null;
+    guardarR = () => { if (pend) return; pend = setTimeout(async () => { pend = null; let v = comprimir(); while (v.length > MAXB && apuntes.length > 100) { const q = Math.ceil(apuntes.length / 5); apuntes.splice(0, q); perdidos += q; v = comprimir(); } for (let i = 0; i < 4; i++) { try { const r = await fetch(url, { method: 'PUT', headers: cab, body: JSON.stringify({ value: v }) }); if (r.ok) return; } catch {} await new Promise(r => setTimeout(r, 2000 * (i + 1))); } }, 10000); };
+  } else {
+    const archivo = path.join(__dirname, '..', 'datos', 'registro.json');
+    try { const d = JSON.parse(fs.readFileSync(archivo, 'utf8')); apuntes = d.apuntes || []; perdidos = d.perdidos || 0; } catch {}
+    listo = Promise.resolve();
+    guardarR = () => { try { fs.mkdirSync(path.dirname(archivo), { recursive: true }); fs.writeFileSync(archivo, JSON.stringify({ apuntes, perdidos })); } catch {} };
+  }
+  const vistos = new Set(apuntes.map(a => a.id));
+  const limpio = x => typeof x === 'string' ? x.slice(0, 300) : (typeof x === 'number' || typeof x === 'boolean' || x === null) ? x : undefined;
+  function meter(a, origen) {
+    if (!a || typeof a !== 'object') return false;
+    const id = String(a.id || '').slice(0, 60); if (!id || vistos.has(id)) return false;
+    const d = {}; if (a.d && typeof a.d === 'object') for (const [k, v] of Object.entries(a.d).slice(0, 20)) { if (/pin|ficha|firma|token|clave|secreto|password/i.test(k)) continue; const w = limpio(v); if (w !== undefined) d[String(k).slice(0, 30)] = w; }
+    apuntes.push({ id, t: Number(a.t) || Date.now(), r: Date.now(), o: origen, u: String(a.u || '').slice(0, 40), s: String(a.s || '').slice(0, 20), v: String(a.v || '').slice(0, 40), tipo: String(a.tipo || '').slice(0, 40), d, red: a.red ? 1 : 0 });
+    vistos.add(id); return true;
+  }
+  return {
+    listo,
+    servidor(tipo, d = {}) { meter({ id: 'srv.' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), t: Date.now(), u: d.u || 'servidor', tipo, d }, 'servidor'); guardarR(); },
+    recibir(lista, ip) { let n = 0; for (const a of lista.slice(0, 300)) if (meter(a, 'movil')) n++; if (n) guardarR(); return n; },
+    leer(desde) { return { apuntes: apuntes.filter(a => a.r > desde), perdidos, total: apuntes.length }; },
+    recogido(hasta) { const antes = apuntes.length; apuntes = apuntes.filter(a => a.r > hasta); for (const id of [...vistos]) if (!apuntes.some(a => a.id === id)) vistos.delete(id); guardarR(); return antes - apuntes.length; },
+  };
+}
+
 async function montarAlive(app) {
   const express = require('express');
   const C = await import('./cartera.mjs');
@@ -91,9 +129,25 @@ async function montarAlive(app) {
   let cola = Promise.resolve();
   const pedir = datos => { const p = cola.then(async () => { const r = await cartera.fetch(new Request('https://cartera/', { method: 'POST', body: JSON.stringify(datos) })); return { status: r.status, d: await r.json() }; }); cola = p.catch(() => {}); return p; };
   // Cobro directo (mismo proceso): lo usa server.js al levantarse alguien de una mesa de dinero.
-  globalThis.aliveCobro = (ticket, importe) => pedir({ op: 'cobro', ticket, importe });
+  globalThis.aliveCobro = (ticket, importe) => pedir({ op: 'cobro', ticket, importe }).then(r => { globalThis.aliveRegistro && globalThis.aliveRegistro.servidor('cobro_mesa', { estado: r.status, importe, error: r.d && r.d.error }); return r; });
 
   const json = express.json({ limit: '8kb' });
+  const R = crearRegistro(); await R.listo; globalThis.aliveRegistro = R;
+  R.servidor('servidor_arranca', { version: process.env.RENDER_GIT_COMMIT ? process.env.RENDER_GIT_COMMIT.slice(0, 7) : 'local' });
+  process.on('uncaughtExceptionMonitor', e => R.servidor('servidor_excepcion', { msg: String(e && e.message), pila: String(e && e.stack).slice(0, 300) }));
+  const cors = (req, res, next) => { res.set('Access-Control-Allow-Origin', '*'); res.set('Access-Control-Allow-Headers', 'content-type'); if (req.method === 'OPTIONS') return res.sendStatus(204); next(); };
+  const frenoR = new Map();
+  app.use('/api/alive/registro', cors);
+  app.post('/api/alive/registro', express.text({ limit: '300kb', type: () => true }), (req, res) => {
+    const ip = req.ip || '', ahora = Date.now(), f = (frenoR.get(ip) || []).filter(t => ahora - t < 60e3);
+    if (f.length >= 30) return res.status(429).json({ error: 'despacio' }); f.push(ahora); frenoR.set(ip, f);
+    let b; try { b = JSON.parse(req.body || '{}'); } catch { return res.status(400).json({ error: 'json' }); }
+    if (!Array.isArray(b.apuntes)) return res.status(400).json({ error: 'apuntes' });
+    res.json({ ok: true, nuevos: R.recibir(b.apuntes, ip) });
+  });
+  const claveR = req => process.env.REGISTRO_CLAVE && igual(String(req.get('x-registro-clave') || ''), process.env.REGISTRO_CLAVE) || (quienEs(req) || {}).admin;
+  app.get('/api/alive/registro', (req, res) => { if (!claveR(req)) return res.status(403).json({ error: 'no' }); res.json(R.leer(Number(req.query.desde) || 0)); });
+  app.post('/api/alive/registro/recogido', json, (req, res) => { if (!claveR(req)) return res.status(403).json({ error: 'no' }); res.json({ ok: true, borrados: R.recogido(Number((req.body || {}).hasta) || 0) }); });
   const intentos = new Map(); // freno de PIN: 8 fallos por IP y nombre cada 15 min
   app.post('/api/alive/entrar', json, (req, res) => {
     if (!process.env.JUEGOS_SECRETO) return res.status(503).json({ error: 'Servidor sin configurar' });
@@ -101,8 +155,8 @@ async function montarAlive(app) {
     const clave = (req.ip || '') + '|' + u, ahora = Date.now(), f = (intentos.get(clave) || []).filter(t => ahora - t < 15 * 60e3);
     if (f.length >= 8) return res.status(429).json({ error: 'Demasiados intentos: espera 15 minutos' });
     const p = usuarios().get(u);
-    if (!p || !igual(pin.padEnd(12), p.pin.padEnd(12))) { f.push(ahora); intentos.set(clave, f); return res.status(401).json({ error: 'Nombre o PIN incorrecto' }); }
-    intentos.delete(clave);
+    if (!p || !igual(pin.padEnd(12), p.pin.padEnd(12))) { R.servidor('entrar_fallo', { u: u.slice(0, 40) }); f.push(ahora); intentos.set(clave, f); return res.status(401).json({ error: 'Nombre o PIN incorrecto' }); }
+    intentos.delete(clave); R.servidor('entrar_ok', { u: p.u });
     const caduca = Math.floor(ahora / 1000) + 90 * 86400;
     res.json({ nombre: p.u, mostrar: p.mostrar, admin: p.admin, caduca, ficha: `${p.u}.${caduca}.${firmar(p.u + '.' + caduca)}` });
   });
@@ -121,9 +175,10 @@ async function montarAlive(app) {
         r = req.method === 'GET' ? await pedir({ op: 'admin_ver' }) : await pedir({ ...b, op: 'admin', por: p.mostrar });
         if (req.method === 'GET') r.d.personas = [...usuarios().values()].map(x => ({ u: x.u, mostrar: x.mostrar, admin: x.admin }));
       } else return res.status(404).json({ error: 'No encontrado' });
+      R.servidor('cartera_' + (ruta.replace(/\W/g, '') || 'ver'), { u: p.u, metodo: req.method, estado: r.status, nivel: b.nivel, importe: b.importe, accion: b.accion, error: r.d && r.d.error });
       const viejos = storage.podar(); for (const k of viejos) storage.datos.delete(k);
       res.status(r.status).json(r.d);
-    } catch (e) { console.error('[cartera]', e); res.status(500).json({ error: 'Error de la cartera' }); }
+    } catch (e) { console.error('[cartera]', e); R.servidor('cartera_excepcion', { msg: String(e && e.message) }); res.status(500).json({ error: 'Error de la cartera' }); }
   });
   // Póker de A'LIVE (copia de v01/app/poquer): /poquer/
   app.use('/poquer', express.static(path.join(__dirname, 'poquer'), { setHeaders: (res, f) => res.setHeader('Cache-Control', /\/emotes\//.test(f) ? 'public, max-age=2592000, immutable' : 'no-cache') }));

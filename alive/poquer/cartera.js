@@ -10,7 +10,9 @@ const num = v => Math.round(+String(v ?? '').replace(/\./g, '').replace(',', '.'
 
 let n = 0; const pendientes = new Map();
 addEventListener('message', e => { if (e.origin !== location.origin || !e.data || e.data.alive !== 'cartera-respuesta') return; const p = pendientes.get(e.data.id); if (!p) return; pendientes.delete(e.data.id); esAdmin = !!e.data.admin; e.data.error ? p.mal(new Error(e.data.error)) : p.ok(e.data.r); });
+import { registrar } from './registro.js';
 export function llamar(ruta, datos) {
+  registrar('cartera', { ruta, nivel: datos && datos.nivel, importe: datos && datos.importe, accion: datos && datos.accion });
   if (SUELTO) return api(ruta, datos).then(r => { esAdmin = !!(sesion() || {}).admin; return r; });
   return new Promise((ok, mal) => { const id = ++n; pendientes.set(id, { ok, mal }); parent.postMessage({ alive: 'cartera', id, ruta, datos }, location.origin); setTimeout(() => { if (pendientes.delete(id)) mal(new Error('Sin respuesta del servidor')); }, 15000); });
 }

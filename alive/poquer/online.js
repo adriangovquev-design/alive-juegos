@@ -38,10 +38,12 @@ function conectar(alAbrir) {
   ws = new WebSocket(url);
   ws.onopen = () => { conectando = false; alAbrir && alAbrir(); };
   ws.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch { return; } recibir(d); };
-  ws.onclose = () => { conectando = false; if (salir) return; const g = guardada(); if (g && sala) { pintarEstado('Conexión perdida. Reconectando…'); clearTimeout(reintento); reintento = setTimeout(() => conectar(() => manda('join_room', { roomId: g.roomId, resumeToken: g.resumeToken })), 2000); } };
-  ws.onerror = () => { if (!sala) pintarEstado('No se ha podido conectar. Vuelve a intentarlo en unos segundos.'); };
+  ws.addEventListener('open', () => registrar('juego_conecta', {}));
+  ws.onclose = () => { registrar('juego_desconecta', { sala: !!sala }); conectando = false; if (salir) return; const g = guardada(); if (g && sala) { pintarEstado('Conexión perdida. Reconectando…'); clearTimeout(reintento); reintento = setTimeout(() => conectar(() => manda('join_room', { roomId: g.roomId, resumeToken: g.resumeToken })), 2000); } };
+  ws.onerror = () => { registrar('juego_error_conexion', {}); if (!sala) pintarEstado('No se ha podido conectar. Vuelve a intentarlo en unos segundos.'); };
 }
-const manda = (type, data = {}) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type, data })); };
+import { registrar } from './registro.js';
+const manda = (type, data = {}) => { registrar('juego_envia', { type, ...(data && typeof data === 'object' ? { e: data.e, to: data.to, action: data.action, amount: data.amount, nivel: data.cash && data.cash.nivel } : {}) }); if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type, data })); else registrar('juego_sin_conexion', { type }); };
 const guardada = () => { try { return JSON.parse(localStorage.getItem(CLAVE)); } catch { return null; } };
 
 function recibir(d) {
@@ -65,7 +67,7 @@ function recibir(d) {
     case 'emote': mostrarEmote(d); break;
     case 'cash_cobrado': aviso('Te levantas con ' + yuan(d.importe) + ': vuelve a tu cartera', 3500); localStorage.removeItem(CLAVE); sala = null; est = null; manoActual = null; salir = true; try { ws && ws.close(); } catch {} ws = null; pintarLobby(); setTimeout(() => { if (!sala && $('#o-niv', raiz)) pintarLobby(); }, 1800); break;
     case 'cash_recarga': aviso('Recompra de ' + yuan(d.importe) + ': entra en la siguiente mano'); break;
-    case 'error': if (d.code === 'CASH_TICKET' && unirCon.codigo && !cashPendiente) { aviso('Es una mesa de dinero: elige tu entrada'); pedirNivelDe(unirCon.codigo); unirCon.codigo = null; break; }
+    case 'error': registrar('juego_error', { code: d.code, msg: d.message }); if (d.code === 'CASH_TICKET' && unirCon.codigo && !cashPendiente) { aviso('Es una mesa de dinero: elige tu entrada'); pedirNivelDe(unirCon.codigo); unirCon.codigo = null; break; }
       if (d.code === 'CASH_POCOS') { pintarEstadoCash(d.message); break; }
       aviso(ERRORES[d.code] || d.message || 'Error'); if (d.code === 'ROOM_NOT_FOUND') { localStorage.removeItem(CLAVE); sala = null; pintarLobby(); } break;
   }
