@@ -152,12 +152,12 @@ export function aplicar(st, acc) {
   if (acc.j != null && acc.j !== o.jugador) return 'No es el turno de ese jugador';
   const s = o.jugador, p = st.j[s];
   let t = acc.t;
-  if (t === 'check' && !o.puedeCheck) return 'No puede pasar: hay que igualar ' + o.paga;
+  if (t === 'check' && !o.puedeCheck) return 'No puede hacer check: hay que hacer call ' + o.paga;
   if (t === 'call' && o.paga === 0) t = 'check';
   if ((t === 'bet' || t === 'raise')) {
     const a = Math.round(+acc.a);
-    if (!o.puedeSubir) return 'Ya no puede subir';
-    if (!(a > st.apuestaMax)) return 'La subida tiene que ser mayor que ' + st.apuestaMax;
+    if (!o.puedeSubir) return 'Ya no puede hacer raise';
+    if (!(a > st.apuestaMax)) return 'El raise tiene que ser mayor que ' + st.apuestaMax;
     if (a > o.maxTotal) return 'No tiene tantas fichas (máximo ' + o.maxTotal + ')';
     if (a < o.minTotal && a < o.maxTotal) return 'Mínimo ' + o.minTotal;
     if (a === o.maxTotal) t = 'allin';
@@ -168,7 +168,7 @@ export function aplicar(st, acc) {
   else if (t === 'call') { const y = o.paga; p.stack -= y; p.apuesta += y; p.aportado += y; if (p.stack === 0) { p.allin = true; p.accion = 'Call all-in'; } else p.accion = 'Call'; }
   else {
     total = t === 'allin' ? o.maxTotal : Math.round(+acc.a);
-    if (t === 'allin' && total > st.apuestaMax && !o.puedeSubir) return 'Ya no puede subir: solo pagar o tirar';
+    if (t === 'allin' && total > st.apuestaMax && !o.puedeSubir) return 'Ya no puede hacer raise: solo call o fold';
     if (t === 'allin' && total <= st.apuestaMax) { // all-in que solo paga
       const y = p.stack; p.stack = 0; p.apuesta += y; p.aportado += y; p.allin = true; p.accion = 'Call all-in'; t = 'call';
     } else {

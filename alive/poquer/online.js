@@ -8,7 +8,7 @@ import { llamar } from './cartera.js';
 const $ = (s, r = document) => r.querySelector(s);
 let CLAVE = 'poquer-online-sala';
 const MANO_ES = { high_card: 'Carta alta', pair: 'Pareja', two_pair: 'Doble pareja', three: 'Trío', straight: 'Escalera', flush: 'Color', full_house: 'Full', four: 'Póker', straight_flush: 'Escalera de color' };
-const ERRORES = { ROOM_NOT_FOUND: 'No existe ninguna mesa con ese código', g_not_your_turn: 'No es tu turno', tx_raise_too_low: 'La subida es demasiado pequeña', tx_not_enough_chips: 'No tienes tantas fichas', tx_raise_closed: 'Ya no puedes subir: solo pagar o tirar', g_invalid_action: 'Acción no válida', game_not_playing: 'La partida no ha empezado' };
+const ERRORES = { ROOM_NOT_FOUND: 'No existe ninguna mesa con ese código', g_not_your_turn: 'No es tu turno', tx_raise_too_low: 'El raise es demasiado pequeño', tx_not_enough_chips: 'No tienes tantas fichas', tx_raise_closed: 'Ya no puedes hacer raise: solo call o fold', g_invalid_action: 'Acción no válida', game_not_playing: 'La partida no ha empezado' };
 // Emoticonos y frases que se lanzan entre jugadores (la misma lista cerrada que acepta el servidor).
 // Animados: Noto Emoji Animation (Google, licencia CC BY 4.0) en emotes/<nombre>.webp; huevo y gallina no existen animados y se mueven solo con CSS.
 export const EMOTES = { tomate: ['🍅', 'splat'], huevo: ['🥚', 'splat'], cerveza: ['🍻', 'brindis'], rosa: ['🌹', 'flota'], beso: ['😘', 'flota'], corazon: ['❤️', 'late'],

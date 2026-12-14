@@ -65,7 +65,7 @@ function pintarStats(manos) {
     <div class="cab"><button class="ico b-plano" data-a="volver">‹</button><h1>Jugadores</h1><span style="width:42px"></span></div>
     <div class="panel">${l.length ? `<div class="br-tabla st-tabla"><span>Jugador</span><span>Manos</span><span>VPIP</span><span>PFR</span><span>3bet</span>
       ${l.map(x => `<b>${esc(x.nombre)}</b><span>${x.manos}</span><span>${pc(x.pVpip)}</span><span>${pc(x.pPfr)}</span><span>${x.op3 ? pc(x.p3bet) + `<small> ${x.tres}/${x.op3}</small>` : '—'}</span>`).join('')}</div>` : '<p class="sub">Monta manos para ver aquí cómo juega cada rival.</p>'}</div>
-    <p class="sub">Sale de las manos guardadas en el replayer (por nombre del jugador). VPIP: pone dinero preflop por voluntad. PFR: sube preflop. 3bet: resube ante una subida, sobre las veces que pudo. Con pocas manos los porcentajes engañan; los bomb pots no cuentan.</p></div>`;
+    <p class="sub">Sale de las manos guardadas en el replayer (por nombre del jugador). VPIP: pone dinero preflop por voluntad. PFR: hace raise preflop. 3bet: hace 3bet ante un raise, sobre las veces que pudo. Con pocas manos los porcentajes engañan; los bomb pots no cuentan.</p></div>`;
   raiz.querySelector('[data-a=volver]').onclick = () => pintarLista(volverA);
 }
 

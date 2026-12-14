@@ -54,7 +54,7 @@
           <section class="surface-panel waiting-main-panel">
             <div class="waiting-headline">
               <div class="waiting-headline-copy">
-                <p class="eyebrow">ROOM SETUP</p>
+                <p class="eyebrow" data-alive-es="PREPARAR SALA">ROOM SETUP</p>
                 <h2 id="waitingGameName">游戏房间</h2>
                 <p id="waitingGameSubtitle">等待房主安排座位并准备开始。</p>
               </div>
@@ -144,7 +144,8 @@
   <script src="/js/haptics.js"></script>
   <script src="/js/back-preview.js"></script>
   <script src="/js/style-utils.js"></script>
-  <script src="/js/lang/zh.js"></script>
+  <script>try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('alive-idioma');if(l==='es'||l==='en'){localStorage.setItem('lang',l);}}catch(e){}</script>
+<script src="/js/lang/zh.js"></script>
   <script src="/js/lang/en.js"></script>
   <script src="/js/lang/es.js"></script>
   <script src="/js/lang/catalog-zh.js"></script>

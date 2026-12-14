@@ -15,6 +15,7 @@ export async function api(ruta, datos) {
   return d;
 }
 export function pantallaEntrar(raiz) {
+  import('./idioma.js').then(m => m.iniciarIdioma());
   raiz.innerHTML = `<div class="vista entrar-suelto"><div class="marca">A'LIVE <span>Póker</span></div>
     <p class="sub">Entra con tu nombre y tu PIN.</p>
     <label>Nombre<input id="e-u" autocomplete="username" autocapitalize="none" placeholder="adrian"></label>

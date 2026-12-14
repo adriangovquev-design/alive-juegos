@@ -457,7 +457,7 @@ function createRoom(ws, gameType, lang) {
     isPrivate: true, // A'LIVE: toda sala nace privada (no sale en /api/rooms); el anfitrión puede hacerla pública
     createdAt: Date.now(),
   };
-  room.players.set(ws, { name: 'Player 1', index: 0, avatar: '😊', resumeToken: crypto.randomUUID(), disconnectedAt: null });
+  room.players.set(ws, { name: room._lang === 'es' ? 'Jugador 1' : 'Player 1', index: 0, avatar: '😊', resumeToken: crypto.randomUUID(), disconnectedAt: null });
   rooms.set(roomId, room);
   return { roomId, room };
 }
@@ -1145,7 +1145,7 @@ function compactSeats(room) {
       e.info.index = i;
     } else {
       const nb = botMod ? botMod.createBot(i) : e.bot;
-      nb.name = /^(电脑|Bot )\d+$/.test(e.bot.name || '') ? (room._lang === 'zh' ? '电脑' : 'Bot ') + (i + 1) : e.bot.name;
+      nb.name = /^(电脑|Bot |Máquina )\d+$/.test(e.bot.name || '') ? (room._lang === 'zh' ? '电脑' : room._lang === 'es' ? 'Máquina ' : 'Bot ') + (i + 1) : e.bot.name;
       bots.set(i, nb);
     }
   });
@@ -1365,7 +1365,7 @@ wss.on('connection', (ws, req) => {
         return;
       }
       const bot = botMod.createBot(botIndex);
-      bot.name = currentRoom._lang === 'zh' ? '电脑' + (botIndex + 1) : 'Bot ' + (botIndex + 1);
+      bot.name = currentRoom._lang === 'zh' ? '电脑' + (botIndex + 1) : (currentRoom._lang === 'es' ? 'Máquina ' : 'Bot ') + (botIndex + 1);
       if (!currentRoom.bots) currentRoom.bots = new Map();
       currentRoom.bots.set(botIndex, bot);
       broadcastRoom(currentRoom, {
@@ -1543,7 +1543,7 @@ wss.on('connection', (ws, req) => {
         ws.send(JSON.stringify({ type: 'error', message: serverT(currentRoom, 'room_full') }));
         return;
       }
-      room.players.set(ws, { name: `Player ${idx + 1}`, index: idx, avatar: '😊', resumeToken: crypto.randomUUID(), disconnectedAt: null });
+      room.players.set(ws, { name: (room._lang === 'es' ? 'Jugador ' : 'Player ') + (idx + 1), index: idx, avatar: '😊', resumeToken: crypto.randomUUID(), disconnectedAt: null });
       if (cashJ) { usadosCash.add(cashJ.id); room.players.get(ws).cash = { ticket: cashJ.id, u: cashJ.u, fichas: cashJ.importe, enMano: false, recargas: [], tickets: [] }; room.readyPlayers.add(idx); }
       if (room.players.size === 1) room.hostWS = ws;
       currentRoomId = roomId;
