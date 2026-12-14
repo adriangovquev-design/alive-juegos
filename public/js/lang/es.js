@@ -464,7 +464,7 @@
   "hero_carousel_label": "Juegos nuevos de esta semana",
   "hero_slide_n": "Ver el juego nuevo %s",
   "players_filter": "Jugadores",
-  "players_any": "Cualquiera",
+  "players_any": "Todos",
   "players_n": "%s",
   "players_n_plus": "%s+",
   "players_unit": "jugadores",
