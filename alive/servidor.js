@@ -109,7 +109,7 @@ function crearRegistro() {
     if (!a || typeof a !== 'object') return false;
     const id = String(a.id || '').slice(0, 60); if (!id || vistos.has(id)) return false;
     const d = {}; if (a.d && typeof a.d === 'object') for (const [k, v] of Object.entries(a.d).slice(0, 20)) { if (/pin|ficha|firma|token|clave|secreto|password/i.test(k)) continue; const w = limpio(v); if (w !== undefined) d[String(k).slice(0, 30)] = w; }
-    apuntes.push({ id, t: Number(a.t) || Date.now(), r: Date.now(), o: origen, u: String(a.u || '').slice(0, 40), s: String(a.s || '').slice(0, 20), v: String(a.v || '').slice(0, 40), tipo: String(a.tipo || '').slice(0, 40), d, red: a.red ? 1 : 0 });
+    apuntes.push({ id, t: Number(a.t) || Date.now(), r: Date.now(), o: origen, a: String(a.a || '').slice(0, 20), u: String(a.u || '').slice(0, 40), s: String(a.s || '').slice(0, 20), v: String(a.v || '').slice(0, 40), tipo: String(a.tipo || '').slice(0, 40), d, red: a.red ? 1 : 0 });
     vistos.add(id); return true;
   }
   return {

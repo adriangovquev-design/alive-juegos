@@ -2,8 +2,10 @@
 // - Se guarda primero en el móvil (cola en localStorage, hasta 3.000 apuntes); si no hay internet, espera.
 // - Cuando hay conexión se manda al servidor de juegos (/api/alive/registro), que lo guarda; una tarea diaria lo copia a GitHub y a Drive.
 // - Nunca se apuntan PIN, fichas de sesión ni textos escritos por la persona: solo pantallas, acciones, errores, conexión y rendimiento.
-const CLAVE = 'alive-registro-cola', MAX = 3000, VERSION = '0.1-poquer-20261214';
-let cola = []; try { cola = JSON.parse(localStorage.getItem(CLAVE) || '[]'); if (!Array.isArray(cola)) cola = []; } catch { cola = []; }
+const MAX = 3000, VERSION = '0.1-20261214', SERVIDOR = 'https://alive-juegos.onrender.com';
+let CLAVE = 'alive-registro-cola', ambito = 'poquer';
+let cola = [];
+const cargar = () => { try { cola = JSON.parse(localStorage.getItem(CLAVE) || '[]'); if (!Array.isArray(cola)) cola = []; } catch { cola = []; } };
 let base = '', usuario = 'anonimo', enviando = false;
 const sesion = Math.random().toString(36).slice(2, 10);
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(cola.slice(-MAX))); } catch { cola = cola.slice(-Math.floor(MAX / 2)); } };
@@ -15,8 +17,9 @@ const limpio = v => { // quita lo que nunca se apunta y acorta
   for (const [k, x] of Object.entries(v).slice(0, 20)) { if (/pin|ficha|firma|token|clave|secreto|password|texto|mensaje|nota|motivo/i.test(k)) continue; o[k] = typeof x === 'object' && x !== null ? JSON.stringify(x).slice(0, 200) : limpio(x); }
   return o;
 };
+export function cambiarUsuario(u) { usuario = String(u || 'anonimo').slice(0, 40); try { localStorage.setItem('alive-usuario', usuario); } catch {} }
 export function registrar(tipo, datos) {
-  cola.push({ id: sesion + '.' + (Date.now().toString(36)) + Math.random().toString(36).slice(2, 5), t: Date.now(), u: usuario, s: sesion, v: VERSION, tipo: String(tipo).slice(0, 40), d: limpio(datos), red: navigator.onLine ? 1 : 0 });
+  cola.push({ a: ambito, id: sesion + '.' + (Date.now().toString(36)) + Math.random().toString(36).slice(2, 5), t: Date.now(), u: usuario, s: sesion, v: VERSION, tipo: String(tipo).slice(0, 40), d: limpio(datos), red: navigator.onLine ? 1 : 0 });
   if (cola.length > MAX) cola.splice(0, cola.length - MAX);
   guardar();
 }
@@ -30,8 +33,10 @@ export async function enviar(salida = false) {
     if (r.ok) { const ids = new Set(lote.map(a => a.id)); cola = cola.filter(a => !ids.has(a.id)); guardar(); if (cola.length) setTimeout(enviar, 500); }
   } catch {} finally { enviando = false; }
 }
-export function iniciarRegistro(servidor, quien) {
-  base = String(servidor || '').replace(/\/$/, ''); usuario = String(quien || 'anonimo').slice(0, 40);
+// ambito: qué parte de la app apunta (app, poquer, calma, rutinas, fisico, juegos); cada una con su cola en el móvil.
+export function iniciarRegistro(servidor, quien, donde = 'poquer') {
+  ambito = String(donde).slice(0, 20); CLAVE = 'alive-registro-cola' + (ambito === 'poquer' ? '' : '-' + ambito); cargar();
+  base = String(servidor || SERVIDOR).replace(/\/$/, ''); usuario = String(quien || (() => { try { return localStorage.getItem('alive-usuario'); } catch { return ''; } })() || 'anonimo').slice(0, 40);
   registrar('abre', { pantalla: innerWidth + 'x' + innerHeight, ua: navigator.userAgent.slice(0, 160), memoria: navigator.deviceMemory || null, nucleos: navigator.hardwareConcurrency || null, suelto: window.parent === window, idioma: navigator.language });
   addEventListener('error', e => registrar('error', { msg: e.message, archivo: (e.filename || '').split('/').pop(), linea: e.lineno, col: e.colno, pila: e.error && e.error.stack }));
   addEventListener('unhandledrejection', e => registrar('error_promesa', { msg: e.reason && (e.reason.message || String(e.reason)), pila: e.reason && e.reason.stack }));
