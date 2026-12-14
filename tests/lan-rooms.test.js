@@ -56,9 +56,15 @@ test('GET /api/rooms returns public waiting rooms and filters private/playing/fu
     const createMsg = a.msgs.find(m => m.type === 'room_created');
     assert(createMsg, 'room_created should arrive');
     const roomIdA = createMsg.roomId;
-    assert.equal(createMsg.isPrivate, false);
+    // A'LIVE: toda sala nace privada (no sale en la lista) y con código de 6 caracteres.
+    assert.equal(createMsg.isPrivate, true);
+    assert.match(roomIdA, /^[A-HJ-NP-Z2-9]{6}$/);
+    data = await fetchRooms();
+    assert.deepEqual(data.rooms, [], 'una sala recién creada no sale en /api/rooms');
+    a.send({ type: 'set_private', data: { isPrivate: false } });
+    await delay(150);
 
-    // 3. /api/rooms now lists roomIdA
+    // 3. Hecha pública por el anfitrión, /api/rooms la lista
     data = await fetchRooms();
     assert.equal(data.rooms.length, 1);
     assert.equal(data.rooms[0].roomId, roomIdA);

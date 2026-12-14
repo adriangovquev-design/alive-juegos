@@ -23,16 +23,19 @@ function totalRoundsFor(options, playerCount) {
   return n * Math.min(cycles, 10);
 }
 
+const WORDS_ES = require('./drawguess-words-es');
+
 function buildWordPool(options, lang) {
   const cats = Array.isArray(options.categories) && options.categories.length > 0
     ? options.categories
     : Object.keys(WORD_LIBRARY);
   const pool = [];
   const useEn = lang === 'en';
+  const useEs = lang === 'es'; // A'LIVE: palabras en español de España
   for (const key of cats) {
     const cat = WORD_LIBRARY[key];
     if (!cat) continue;
-    const words = (useEn && cat.wordsEn && cat.wordsEn.length > 0) ? cat.wordsEn : cat.words;
+    const words = (useEs && WORDS_ES[key] && WORDS_ES[key].length > 0) ? WORDS_ES[key] : (useEn && cat.wordsEn && cat.wordsEn.length > 0) ? cat.wordsEn : cat.words;
     pool.push(...words);
   }
   // 自定义词：逗号/换行/空格分隔，去重并入
@@ -44,7 +47,7 @@ function buildWordPool(options, lang) {
   }
   if (pool.length === 0) {
     const fallback = WORD_LIBRARY.animal;
-    pool.push(...((useEn && fallback.wordsEn) ? fallback.wordsEn : fallback.words));
+    pool.push(...(useEs ? WORDS_ES.animal : (useEn && fallback.wordsEn) ? fallback.wordsEn : fallback.words));
   }
   return pool;
 }

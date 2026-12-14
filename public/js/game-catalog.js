@@ -592,7 +592,8 @@
   ];
 
   function getLangPack() {
-    var lang = (window.__ACTIVE_LANG === 'en' && window.__LANG && window.__LANG.en && window.__LANG.en.catalog) ? 'en' : 'zh';
+    var lang = window.__ACTIVE_LANG;
+    if (!window.__LANG || !window.__LANG[lang] || !window.__LANG[lang].catalog) lang = 'zh';
     return window.__LANG && window.__LANG[lang] && window.__LANG[lang].catalog;
   }
 

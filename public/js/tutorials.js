@@ -963,7 +963,1405 @@
     ]
   };
 
+  var TUTORIALS_ES = {
+    "2048": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Cada jugador tiene una tabla independiente 4x4, todas a partir del mismo diseño (las mismas 2 fichas iniciales). Carrera para ser el primero en crear una ficha de 2048. 1 a 4 jugadores, bots permitidos."
+        },
+        {
+          "h": "Juego de juego",
+          "p": "Deslízate arriba, abajo, izquierda o derecha (llagas de lápiz o deslizamiento). Todas las baldosas se mueven de esa manera, y dos azulejos iguales adyacentes se fusionan en su suma, que se añade a su puntuación. Una ficha puede fusionarse sólo una vez por movimiento."
+        },
+        {
+          "h": "Nuevos azulejos",
+          "p": "Sólo una medida que realmente cambia la junta cuenta; un movimiento sin efecto es rechazado. Después de cada movimiento válido aparece una nueva baldosa en una celda vacía al azar: 90 por ciento un 2, 10 por ciento a 4."
+        },
+        {
+          "h": "Ganando",
+          "p": "El primer jugador en hacer una ficha de 2048 (o superior) gana inmediatamente y la ronda termina. No se puede ver las tablas de oponentes, sólo la puntuación superior."
+        },
+        {
+          "h": "Juntas bloqueadas",
+          "p": "Cuando su tablero no tiene celda vacía y no tiene azulejos iguales adyacentes, usted está bloqueado y no puede moverse. Si cada jugador está bloqueado y nadie llegó a 2048, la puntuación más alta gana; igualar las puntuaciones superiores son un empate. Jugando solo, encerrarse antes de 2048 es una pérdida."
+        },
+        {
+          "h": "Consejos",
+          "p": "Mantenga su mástil en una esquina y sobre todo use dos direcciones (por ejemplo, izquierda y abajo), raramente la opuesta. Mantenga una fila en orden descendente, así que fusiona cadena. No llene el tablero persiguiendo puntos pequeños."
+        }
+      ]
+    },
+    "tictactoe": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "En una cuadrícula de 3x3, ser el primero en obtener tres de sus marcas en una fila: horizontal, vertical o diagonal (8 líneas en total)."
+        },
+        {
+          "h": "Vuelca",
+          "p": "Dos jugadores alternan colocando una marca en una celda vacía. Seat 1 va primero (X), asiento 2 segundo (O). Las marcas no se pueden mover o deshacer, y una célula ocupada no se puede usar."
+        },
+        {
+          "h": "Ganar y dibujar",
+          "p": "Después de cada movimiento el tablero se comprueba inmediatamente; completando una línea gana. Si las nueve celdas llenan sin una línea, el juego es un empate."
+        },
+        {
+          "h": "Configuraciones de la habitación",
+          "p": "No hay opciones extra. Sólo dos jugadores; se puede añadir un oponente de bot."
+        },
+        {
+          "h": "Consejos",
+          "p": "Haz clic en una celda vacía para jugar. Tome el centro o una esquina en su primer movimiento. Comprueba siempre si el rival tiene dos en línea y bloquea antes de atacar."
+        }
+      ]
+    },
+    "gomoku": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "En una tabla de 15x15, ser el primero en alinear cinco o más de sus piedras horizontal, vertical o diagonal."
+        },
+        {
+          "h": "Vuelca",
+          "p": "Negro (asiento 1) se mueve primero y los jugadores alternan colocando una piedra en una intersección vacía. Las piedras nunca se mueven y no hay capturas ni deshacer."
+        },
+        {
+          "h": "Ganando",
+          "p": "Por defecto no hay movimientos prohibidos: over line (seis o más), dobles y dobles cuatros están permitidos, y cualquier línea de 5 o más victorias. Si el anfitrión permite la opción Renju, Black no puede jugar doble tres, dobles cuatro o excesos (un cinco todavía ganados exactos), mientras que White no tiene restricciones. Si los 225 puntos se llenan sin cinco, el partido es un empate."
+        },
+        {
+          "h": "Términos",
+          "p": "Abierto tres: tres piedras que se convierten en una apertura de cuatro con una junción más. Abierto cuatro: ambos extremos vacíos, el oponente no puede bloquear ambas cosas, por lo que gana. Cuatro: sólo un extremo abierto, el oponente debe bloquear a la vez."
+        },
+        {
+          "h": "Configuración de partidos",
+          "p": "La habitación puede utilizar un partido de la mejor de 1, 3 o 5. Entre juegos los dos asientos intercambian, por lo que quién mueve los primeros suplentes; el partido se decide por juegos ganados."
+        },
+        {
+          "h": "Controles y consejos",
+          "p": "Haz clic en una intersección para colocar una piedra. Como no hay restricciones, ir primero es una fuerte ventaja: como Blanco, bloquea tres y cuatros primero. Como Black, construir un cuatro-tres o doble abierto tres para sobrecargar la defensa."
+        }
+      ]
+    },
+    "sudoku": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Todos los jugadores resuelven el mismo Sudoku. Es una carrera en tiempo real sin giros: la primera en llenar cada blanco correctamente gana. 1 a 4 jugadores, bots permitidos."
+        },
+        {
+          "h": "Reglas de Sudoku",
+          "p": "En la cuadrícula 9x9, cada fila, columna y caja 3x3 debe contener 1 a 9 sin repeticiones. Los números dados no se pueden cambiar, y cada rompecabezas tiene una solución única."
+        },
+        {
+          "h": "Llenaje y vidas",
+          "p": "Haga clic en una celda en blanco, luego elija un dígito 1-9. Un dígito correcto cuenta para su progreso; un dígito que difiere de la solución es incorrecto y le cuesta una vida útil. Todo el mundo tiene 3 vidas; sin quede ninguno está eliminado y ya no puedes jugar. Las celdas llenas correctamente permanecen fijas."
+        },
+        {
+          "h": "Introduzcas",
+          "p": "Cada jugador obtiene como máximo 3 pistas por partido. Una pista llena un espacio en blanco al azar de tuyo gratis y cuenta para el progreso; no cuesta una vida."
+        },
+        {
+          "h": "Ganando",
+          "p": "Primero para llenar todas las victorias en blanco. Si todo el mundo menos un jugador es eliminado, el último jugador gana a la vez sin terminar. Si todos los jugadores son eliminados juntos, es un empate."
+        },
+        {
+          "h": "Consejos",
+          "p": "Los opositores no pueden ver tu cuadrícula. Comience con los dígitos que más aparecen, luego busque filas, columnas o cajas con un solo en blanco. No adivina: tres errores terminan tu juego. Usa pistas cuando esté atascada."
+        }
+      ]
+    },
+    "davinci": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Cada jugador comienza con 4 azulejos (3 fichas en un juego de 4 jugadores). Adivina los números en los azulejos ocultos de los opositores para revelarlos. Un jugador cuyas fichas son reveladas (adivinadas, o volteadas como penaltis) es eliminado; el último jugador de pie gana."
+        },
+        {
+          "h": "Conjunto de baldosos",
+          "p": "26 azulejos: Negro 0-11, Blanco 0-11, más 2 azulejos salvajes. Las baldosas silvestres se pueden colocar en cualquier lugar de su secuencia."
+        },
+        {
+          "h": "Regla de fijación",
+          "p": "Los azulejos se disponen más pequeño al más grande; el mismo número: negro izquierdo, derecha blanca. Las baldosas salvajes se quedan donde las colocas, no serán auto-ordenadas."
+        },
+        {
+          "h": "Información pública",
+          "p": "Todos los colores de los azulejos (negro/blanco) son públicos. Sólo el número está escondido. Supones el número de azulejos de un oponente."
+        },
+        {
+          "h": "Turn Flow",
+          "p": "1 Dibujo: toma una baldosa de la pila (sólo se puede ver). 2 Adivina: haz clic en el azulejo oculto de un oponente y adivinar su número, o presie \"Adivina\" para una baldosa silvestre. 3 Adivinad: la baldosa se revela; puedes seguir adivinando o pulsando \"Pass\" para terminar tu turno. 4 Adivinar: tu azulejo dibuja se inserta boca abajo en tu fila, entonces debes voltear una de tus propias baldosas ocultas. 5 Pasos: insertar la baldosa dibuja boca abajoen tu fila sin adivinar; lo mismo sucede cuando terminas tu turno después de una conjetura correcta."
+        },
+        {
+          "h": "Fase de penalización",
+          "p": "Después de una conjetura equivocada, debes darle la vuelta a uno de tus propios azulejos no revelados. Haz clic en tu propia baldosa oculta para elegir cuál revelar. Luego pasa el turno al siguiente jugador."
+        },
+        {
+          "h": "Azulejos salvajes",
+          "p": "Cuando dibujas una baldosa silvestre (incluyendo tu primera baldosa del juego), elija dónde insertarlo en su secuencia. Se mantiene en esa posición durante todo el partido. Para adivinar una baldosa salvaje, presione el botón \"Adivina\"."
+        }
+      ]
+    },
+    "uno": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Uno de cartas es para 2-6 jugadores, 7 cartas cada uno. El primer jugador en vaciar sus manos gana. La baraja es la norma de 108 cartas: números 0-9, saltar, reverso y dibujar dos en cada color, más 4 salvajes y 4 atajidos cuatro."
+        },
+        {
+          "h": "Tarjetas de juego",
+          "p": "El primer descarte nunca es un comodín y no tiene efecto, y el jugador 0 comienza. Una carta se puede jugar si coincide con la carta superior por número o símbolo, o coincide con el color actual. Las cartas silvestres siempre se pueden jugar y establecer un nuevo color."
+        },
+        {
+          "h": "Dibujo",
+          "p": "Sólo puedes dibujar cuando no tienes una carta jugable, de lo contrario te dicen que tienes una carta jugable. Usted dibuja 1 carta y su turno termina, y la carta dibujada no se puede jugar inmediatamente."
+        },
+        {
+          "h": "Tarjetas de acción",
+          "p": "Skip hace que el siguiente jugador se pierda un turno. Cambios inversos de dirección, y con dos jugadores actúa como un salto. El empate dos añade 2 a un penalti que puede apilar. Mientras que una penalización está pendiente sólo puede añadir un empate dos o cuatro, o de lo contrario debe sacar toda la penalización acumulada."
+        },
+        {
+          "h": "Salvaje empata cuatro y retos",
+          "p": "Después de un atarzo salvaje cuatro, el objetivo elige aceptar (dibujar 4 y perder un giro) o desafío. Un desafío comprueba si el jugador tenía una carta del color anterior antes de jugarla. Si es así, el reto tiene éxito: el jugador empata 4 y el retador juega a continuación. Si no, el reto falla: el retador empata 6 y se pierde un giro."
+        },
+        {
+          "h": "Llamadas Uno de cartas",
+          "p": "Cuando estás a punto de jugar la segunda a la última carta y te quedas una, debes presionar Uno de cartas durante su propio turno. Si juegas tu última carta sin haber llamado Uno de cartas, pierdes a la vez y el siguiente jugador gana."
+        },
+        {
+          "h": "Se queda sin tarjetas",
+          "p": "Cuando se agota la pila de empate, la pila de descartes (mantener la carta superior) se reflora en una nueva pila de dibujo."
+        },
+        {
+          "h": "Reglas de la Cámara",
+          "p": "El anfitrión puede alternar dos opciones: Stack número 4 (por defecto; cuando fuera, un penalti pendiente de empate no puede ser apilado y debe ser dibujado) y 7 Swap / 0 Pass (descar de forma predeterminada; cuando está encendido, jugando un 7 con tarjetas izquierda intercambia las manos con un oponente elegido, y jugando un 0 pases cada mano un asiento en la dirección actual)."
+        },
+        {
+          "h": "Consejos",
+          "p": "Guarda los comodines para el final. Mira qué colorantes carecen de los oponentes y cambie a ellos. No te olvides de llamar Uno de cartas antes de jugar hasta su última carta."
+        }
+      ]
+    },
+    "doudizhu": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "El Propietario debe jugar todas las cartas primero. Cualquiera que los campesinos deshaciéndose de todas las cartas significan que los campesinos ganan."
+        },
+        {
+          "h": "Trato",
+          "p": "17 cartas por jugador, 3 cartas en el gatito. Una vez que el Landlord está decidido, se llevan el gatito."
+        },
+        {
+          "h": "Apuesta",
+          "p": "El anfitrión elige un modo; el defecto es Call and Rob: los jugadores se turnan para llamar o pasar; una vez que alguien llama, los jugadores que no pasar pueden robar a su vez, y el último llamante o ladrón se convierte en Landlord (una llamada multiplica la puntuación por 3, cada robo por otros 2). En modo Puntuación los jugadores de la moda pujan 0-3 puntos a su vez; una oferta de 3 victorias a la vez, de lo contrario la oferta más alta se convierte en casero. Si nadie puja, vuelva a hablar."
+        },
+        {
+          "h": "Combinaciones",
+          "p": "Single, Pair, Triple, Triple1, Triple 2 (un par), Hetero (5o consecutivo), pares consecutivos (3o pares), Airplane (triplicados consecutivos, cada uno opcionalmente con un solo o cada uno con un par), Cuatro 2 (cuatro de un tipo con dos sencillos o dos pares), Bomb (cuatro de unos á lados), Cobillete (Red Joker y Black Joker). Inmediatas, pares y aviones consecutivos no pueden incluir 2s o Jokers."
+        },
+        {
+          "h": "Golpe de juego",
+          "p": "El Landlord lidera con cualquier combinación. Cada siguiente jugador debe jugar el mismo tipo con el mismo número de cartas pero más alto (o una bomba / cohete), o pasar; después de que dos jugadores pasan en una fila, el último jugador en jugar conduce libremente de nuevo. El anfitrión puede establecer un límite de tiempo por juego (10/20/60/300 s); cuando se agota mientras se está siguiendo, pasa automáticamente."
+        },
+        {
+          "h": "Ranking",
+          "p": "Coqueteos, bomba, regular. Orden periódico: 3o4o5o.6o7o,9o,9o,D.K.K.A-2, Joker de Negro."
+        },
+        {
+          "h": "Anotación y vueltas",
+          "p": "Cada ronda vale una base de 100 puntos: si el Landlord gana el Landlord obtiene 200 libras y cada campesino -100; si los campesinos ganan se invierte. En modo Llamada y Rob una llamada es x3 y cada uno roba otro x2; cada bomba o Rocket jugado duplica la partitura de nuevo. El anfitrión elige 3/6/9/12 rondas y las puntuaciones se acumulan; antes de la ronda final todo el mundo puede votar para añadir 3 rondas más."
+        }
+      ]
+    },
+    "exploding-kittens": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Gatitos explosivos es un juego de eliminación para jugadores de 2-6. Si dibujas un gatito que explota sin una desactiva estás fuera, y el último superviviente gana. Esta versión no tiene tarjeta de nope y no hay combos de gato."
+        },
+        {
+          "h": "Deck y trato",
+          "p": "La cubierta tiene 6 gatitos explotadores, 4 desactiva, 4 cada uno de ataque, saltar, barajar, robar y favor, y 5 ver-futuro. Las cartas de acción se multiplican por ceil(jugadores / 2). Cada jugador obtiene 4 cartas más 1 desactivación. Jugadores menos 1 gatitos entran en la cubierta, y cualquier desactivación sobrante se baraja. Con 5-6 jugadores algunos jugadores comienzan sin una desactivación."
+        },
+        {
+          "h": "Flujo de vuelta",
+          "p": "A su turno puede jugar cualquier número de cartas de acción, entonces debe dibujar una carta para terminar el turno. El botón de atracción se salta directamente al dibujo."
+        },
+        {
+          "h": "Tarjetas de acción",
+          "p": "Saltar termina tu turno sin dibujar, y si debes turnos extras solo consume uno de ellos. El ataque termina su turno sin dibujar y envía un giro extra a un jugador elegido (el siguiente jugador por defecto), y múltiples ataques se apilan. Ver el Futuro muestra las 3 mejores cartas sólo para ti. Shuffle baraja la cubierta. Robar y Favor trabajar de manera idéntica: toma una carta aleatoria de un jugador vivo que elijas, luego vas directo a dibujar y no puedes jugar más cartas."
+        },
+        {
+          "h": "Gatitos y desactivas",
+          "p": "Cuando dibujas un gatito y mantienes una desactivación, se usa automáticamente y eliges donde el gatito vuelve a la cubierta: en la parte superior (la siguiente carta dibujada), 2a, 3a, en la parte inferior, o al azar. Nadie más ve tu elección. Sin una desactivación usted es eliminada y su mano es desechada. Jugar a una desactivación por sí mismo no hace nada."
+        },
+        {
+          "h": "Ganando",
+          "p": "Cuando solo un jugador sigue vivo, ese jugador gana. Si se agota la cubierta te dirá que la cubierta está vacía."
+        },
+        {
+          "h": "Consejos",
+          "p": "Utilice ver el Futuro para comprobar si la siguiente carta es un gatito, luego decide dibujar, saltar o atacar. Mantén tu desactiva para ti. En los juegos más grandes robar a los jugadores que podrían mantener una desactivación."
+        }
+      ]
+    },
+    "rummikub": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Sé el primero en jugar todos tus azulejos. Grito \"Fichas numéricasCuando despejas tu estante."
+        },
+        {
+          "h": "Conjunto de baldosos",
+          "p": "106 azulejos: 4 colores (Negro, Azul, Rojo, Naranja) - números 1-13 (dos de cada uno) 2 Jokers. Cada jugador comienza con 14 fichas."
+        },
+        {
+          "h": "Conjuntos legales",
+          "p": "1 Ejecutar: mismo color, números consecutivos, al menos 3 fichas (por ejemplo. 2 Grupo: diferentes colores, mismo número, al menos 3 azulejos (por ejemplo. 7."
+        },
+        {
+          "h": "Ilícida inicial",
+          "p": "Su primera jugada debe valer al menos 30 puntos de sus propias fichas: todos los conjuntos que pone de su mano este giro suma (un Joker cuenta como la baldosa que reemplaza). Si tu turno termina por debajo de 30, las baldosas vuelven a tu mano y dibujas 1 azulejos en su lugar. Sólo después de la fusión se puede añadir a los juegos de mesa o reorganizarlos. Esta regla se puede desactivar en la configuración."
+        },
+        {
+          "h": "Después de la fusión",
+          "p": "Cada turno puede jugar cualquier número de azulejos: 1 establecer nuevas carreras o grupos. 2 Añade fichas a los conjuntos existentes en la mesa. 3 Haga clic en \"Manipulate\" para entrar en el banco de trabajo y las baldosas de mesa de reordenar. Si no puedes jugar, dibuja 1 azulejos y termina tu turno."
+        },
+        {
+          "h": "Manipulación",
+          "p": "En el banco de trabajo, todos los conjuntos de mesa - su mano se extiende en una cuadrícula. Haz clic en una baldosa para seleccionarlo.Haz clic en un objetivo establecido para insertarlo. Puede dividirse, fusionarte y crear nuevos conjuntos libremente usando azulejos de mesa. Requisitos: 1 cada conjunto debe ser legal (frontera verde) 2 al menos 1 de sus propias fichas debe ser utilizada 3 no se pueden perder baldosas de mesa originales. Haz clic en \"Enviar\" cuando esté hecho, o \"Cancel\" para revertir."
+        },
+        {
+          "h": "Guasones",
+          "p": "Los jonrones pueden sustituir cualquier baldosa. Para la fusión inicial un Joker cuenta como la baldosa que reemplaza; para el conteo de estancamiento cada Joker vale 30 puntos."
+        },
+        {
+          "h": "Piscina vacía",
+          "p": "Una vez que la piscina está vacía, si cada jugador a su vez tiene que pasar, el juego termina: el jugador cuyas fichas restantes suman las menos victorias (los azulejos del número cuentan su número, Jokers 30). Los totales iguales son un empate."
+        }
+      ]
+    },
+    "twentyfour": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Cada ronda muestra 4 cartas de 1 a 13. Uso - x / y paréntesis con cada número exactamente una vez para hacer 24. Cada rompecabezas es solucionable."
+        },
+        {
+          "h": "Escrito",
+          "p": "Introduzca números, operadores y soportes con los botones en pantalla; deshaga y claro estén disponibles. Usted debe utilizar los cuatro números exactamente una vez, y 12 cuenta como el número completo doce, no 1 y 2. Las fracciones están bien en los pasos intermedios y un resultado dentro de 0,0001 de 24 conteos. Una respuesta equivocada muestra el valor que tienes, y los intentos son ilimitados."
+        },
+        {
+          "h": "Modo intemporal",
+          "p": "Por defecto las rondas no tienen temporizador: la primera respuesta correcta gana la ronda a la vez."
+        },
+        {
+          "h": "Modo cronometrado",
+          "p": "El anfitrión puede establecer una ronda de 30, 60, 90 o 120 segundos. En modo cronometrado, una respuesta correcta sólo se registra y no se puede presentar de nuevo; cuando el tiempo se acabe, la primera sumisión correcta gana la ronda. Si nadie tiene razón, nadie antoja."
+        },
+        {
+          "h": "Rondas y Ganar",
+          "p": "El anfitrión elige 3, 5, 7 o 10 rondas (5 por defecto). Después de cada toque redondo Siguiente Ronda; después de la última ronda que toque va al resumen. El jugador con más victorias de rondas lleva el partido, lazos yendo al asiento inferior."
+        },
+        {
+          "h": "Botón de Hint",
+          "p": "Cuando esté atrapado, toca Hint para una pista paso a paso. Hay un enfriamiento entre clics y un número limitado de pasos."
+        },
+        {
+          "h": "Configuraciones de la habitación",
+          "p": "El tiempo redondo y el número de rondas sólo pueden ser cambiados por el anfitrión. 1 a 99 jugadores pueden empezar; los bots corren al mismo tiempo."
+        }
+      ]
+    },
+    "minesweeper": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Todos se enfrentan al mismo campo de 10x10 con 15 minas y 85 celdas seguras. Revelar las 85 celdas seguras primero para ganar, o durar más que el resto cuando golpean las minas."
+        },
+        {
+          "h": "Juego simultáneo",
+          "p": "No hay vueltas. Cada uno juega al mismo tiempo en su propia junta independiente, y se pueden ver progresar. Cada jugador tiene un diseño privado de minas, así que las tablas nunca se afectan entre sí."
+        },
+        {
+          "h": "Revelación",
+          "p": "Una célula revelada muestra el número de minas entre sus 8 vecinos. Una célula cero abre sus vecinos automáticamente. Tu primera revelación nunca es una mina; si fuera una, la mina se mueve en tu tabla."
+        },
+        {
+          "h": "Banderas",
+          "p": "Banda celdas sospechosas y haga clic de nuevo para eliminar. El número de banderas es ilimitado y son sólo tus propias notas, nunca verificadas. Una celda marcada no puede ser revelada hasta que no esté marcada, y una celda revelada no puede ser marcada."
+        },
+        {
+          "h": "Eliminación y Ganancia",
+          "p": "Golpear una mina te saca; tu tabla se mantiene visible para espectar. Si exactamente un jugador sigue vivo, ganan de inmediato. Si todo el mundo está fuera al mismo tiempo es un empate. En una juegue en solitario, golpear una mina es una pérdida. El primero en revelar las 85 celdas seguras gana inmediatamente."
+        },
+        {
+          "h": "Controles",
+          "p": "En el escritorio, el clic izquierdo revela y banderas de clic derecha. Al tacto, toca para revelar y prensada durante cerca de medio segundo para abanderar. Un jugador puede empezar un juego para la práctica en solitario."
+        },
+        {
+          "h": "Consejos",
+          "p": "Velocidad de equilibrio y seguridad: en un grupo el jugador cuidadoso puede esperar a que otros exploten, pero un oponente rápido puede terminar primero. Empieza desde 1s aislados en esquinas, bandera de ciertas minas, luego desmembra las deducciones encadenar."
+        }
+      ]
+    },
+    "numberbomb": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Se elige un número secreto de bomba de 1 a 100. Los jugadores se turnan para adivinar, y quien lo golpee pierde una vida. Todos tienen 3 vidas; el último jugador con vidas gana."
+        },
+        {
+          "h": "Adivina",
+          "p": "A su vez, introduzca un número entero dentro del rango actual. Una conjetura por encima de la bomba establece el límite superior a su conjetura menos 1; una conjetura por debajo establece el límite inferior a su conjetura más 1. El rango sigue encogido."
+        },
+        {
+          "h": "Golpeando la bomba",
+          "p": "Golpear la bomba cuesta una vida. Si más de un jugador sigue vivo, se recoge una nueva bomba, el alcance se restablece a 1-100 y el mostrador de ronda sube. El jugador que lo golpeó comienza la siguiente ronda, o el siguiente jugador vivo si están fuera."
+        },
+        {
+          "h": "Fuerte forzado",
+          "p": "Cuando sólo queda un número en el rango, el siguiente jugador sólo puede adivinar ese número y debe golpear la bomba. Así que ten cuidado con dejar un rango de dos números para ti."
+        },
+        {
+          "h": "Ganando",
+          "p": "No hay cronómetro de turno, y los jugadores eliminados se saltan. El juego termina cuando a lo sumo un jugador todavía tiene vidas y ese jugador gana. El juego en solitario también tiene 3 vidas, y el juego termina cuando se acabó."
+        },
+        {
+          "h": "Controles",
+          "p": "Utilice el teclado en pantalla (0-9, backspace y el botón Guess) o escriba con el teclado y presione Intro, hasta 3 dígitos. Un registro muestra los últimos 10 eventos. 1 a 10 jugadores."
+        },
+        {
+          "h": "Consejos",
+          "p": "Intente dejar al siguiente jugador un rango donde cada elección es mala, como dos números restantes, y evitar ser ese jugador usted mismo."
+        }
+      ]
+    },
+    "oldmaid": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "No seas el último sosteniendo al Guasón. La baraja es de 52 cartas más 1 Joker (53 en total), repartidos alrededor de la mesa a 2 a 6 jugadores, por lo que las manos pueden diferir por una carta."
+        },
+        {
+          "h": "Pares",
+          "p": "Al principio y después de cada sorteo, los pares del mismo rango se descartan automáticamente. El Guasón nunca se empareja. Las manos están ocultas a los demás."
+        },
+        {
+          "h": "Dibujo",
+          "p": "El asiento 1 empieza. A tu turno sacas una carta boca abajo del siguiente jugador que aún tiene cartas: primero elige a quién sacar, luego toca una de sus cartas. Si se combina con una carta en la mano, el par se descarta automáticamente."
+        },
+        {
+          "h": "Saltando",
+          "p": "Los jugadores con la mano vacía se saltan y ya no participan en el dibujo."
+        },
+        {
+          "h": "Ganando",
+          "p": "El juego termina cuando sólo un jugador todavía tiene cartas. Ese jugador tiene al Joker y pierde; todos ganan. No hay temporizador."
+        },
+        {
+          "h": "Consejos",
+          "p": "Cuida a tus oponentes de titubeos cuando empaten, y trata de no regalar al Joker. La suerte domina, así que disfrútelo."
+        }
+      ]
+    },
+    "liarsbar": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Juega a las cartas boca abajo y declara su rango de verdad o mentira, su elección. Sé el último vivo."
+        },
+        {
+          "h": "Deck",
+          "p": "J, Q, K (2 de cada traje = 24) . Las tarjetas silvestres siempre son \"verdad\" cuando se cuestionan. Cuando el Joker es desafiado, todos menos el jugador que lo jugó toma un tiro."
+        },
+        {
+          "h": "Turn Flow",
+          "p": "1 Un rango de destino (J/Q/K) se sortea. 2 Cada jugador obtiene 5 cartas. A tu turno de turno 1-3 cartas boca abajo y las declara todas como el rango de objetivo. 3 El siguiente jugador puede jugar sus propias cartas o desafiar la última juegue. 4 En un desafío la última juegue se vuelca: si alguna carta no es el rango de destino (Wild exceptuado) el jugador que jugó se dispara; si todo fuera genuino, el retador dispara. Entonces una nueva ronda comienza con un nuevo trato. Los jugadores sin cartas se saltan; si nadie más tiene cartas, debes desafiar."
+        },
+        {
+          "h": "Ruleta rusa",
+          "p": "Cada jugador tiene un revólver de 6 cámaras con 1 bala en una posición aleatoria (1-6), elegido independientemente por jugador (dos jugadores pueden compartir una posición). Cuando debes disparar aprietas el gatillo una vez: la cámara avanza una ranura por disparo, y si el tiro de Nth aterriza en la bala estás fuera; de lo contrario estás a salvo. Las cámaras nunca se recargan, así que cada tiro posterior es más peligroso."
+        },
+        {
+          "h": "Tarjeta salvaje.",
+          "p": "Un comodín cuenta como el rango objetivo. Si una jugada desafiada contiene sólo cartas de clasificación de objetivos y Wilds, el retador toma el tiro."
+        },
+        {
+          "h": "Joker.",
+          "p": "Juega al Guasón y asegura que es el rango de objetivo. Si se desafía a todos menos al jugador que lo jugó toma un tiro. Llamado \"salir de la mesa\"."
+        },
+        {
+          "h": "Victoria",
+          "p": "El último jugador con vida gana."
+        },
+        {
+          "h": "Estrategia",
+          "p": "Si tienes el rango de objetivo, di la verdad. Si no, debes mentir. Las tarjetas salvajes son tu red de seguridad. Esconde al Joker hasta que las cámaras estén casi llenas para la máxima devastación. Desafía agresivamente cuando la cámara de un oponente está casi llena."
+        }
+      ]
+    },
+    "bigtwo": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Big Two (reglas de Hong Kong) es un juego de escalada para jugadores de 3-4. El primer jugador en vaciar sus victorias en la mano y todos los demás pagan una sanción por las cartas que aún tienen. Las rondas se pueden jugar de espaldas y las puntuaciones se suman."
+        },
+        {
+          "h": "Trato y primera ventaja",
+          "p": "Una cubierta de 52 cartas sin bromistas. Con 4 jugadores todo el mundo recibe 13 cartas. Con 3 jugadores todo el mundo recibe 17 y la carta extra va a quien tenga los 3 de diamantes (18 cartas). El poseedor de los 3 de diamantes conduce, y la primera jugada debe incluir esa carta."
+        },
+        {
+          "h": "Ranking",
+          "p": "Ranchos de bajo a alto: 3 4 4 5 6 7 8 9 9 10 J Q K A 2. El 2 es el más alto y el 3 el más bajo. Trajes de alto a bajo: espadas, corazones, palos, diamantes. Los mismos rangos se comparan con la demanda."
+        },
+        {
+          "h": "Combinaciones",
+          "p": "Usted puede jugar 1, 2, 3 o 5 cartas: un sencillo, un par (cargo, luego el traje superior de las dos), un triple, o una mano de cinco cartas. Manos de cinco cartas de baja a alta: recta, enjura, enjuague, casa llena, cuatro de un tipo más uno y un rubor."
+        },
+        {
+          "h": "Inmediatas",
+          "p": "Una recta es exactamente 5 filas consecutivas. El as sólo puede comenzar o terminarlo: A-2-3-4-5 es la recta más baja, luego 2-3-4-5-6, y 10-J-Q-K-A es la más alta. J-Q-K-A-2 y otras rectas con el as en el medio no están permitidas. Las retenciones se comparan por su carta superior, luego el traje de esa tarjeta (los sofocos también)."
+        },
+        {
+          "h": "Otras manos de cinco cartas",
+          "p": "Flush (5 cartas de un traje, no consecutivo): tarjeta más alta, luego suit. Casa llena (triple más par): rango del triple. Cuatro de un tipo más uno: rango de los cuatro."
+        },
+        {
+          "h": "Golpeando una obra",
+          "p": "Usted debe responder con el mismo número de cartas y una jugada más alta. Solteros, pares y triples solo vencieron a los de su propia especie. Las manos de cinco cartas vencieron a cualquier tipo inferior de cinco cartas, así que una casa llena vence a una recta y un rubor recto golpea cada otra mano de cinco cartas."
+        },
+        {
+          "h": "Siguiente jugador en una carta",
+          "p": "El huéstre puede apagar esto en la configuración; está encendido por defecto. Cuando al siguiente jugador le queda una carta y juegas una sola, debe ser tu carta más alta. Los pares y otras combinaciones no están restringidos, y todavía puede pasar."
+        },
+        {
+          "h": "Paso y nuevas rondas",
+          "p": "No puedes pasar cuando conduces, sólo cuando sigues. Cuando cualquier otro jugador ha pasado en una fila, el último jugador en jugar lidera de nuevo y puede jugar cualquier combinación válida."
+        },
+        {
+          "h": "Ganar y anotar",
+          "p": "El primer jugador en jugar todas las cartas gana. Cada otro jugador paga las cartas dejadas en la mano: x1 bajo 10 cartas, x2 por 10-12, x3 por 13 o más. El ganador recoge el total. Los totales se arrastran cuando el anfitrión comienza otra ronda."
+        },
+        {
+          "h": "Consejos",
+          "p": "Deshacerse de las cartas bajas e incómodas primero y mantenga 2s y ases para tomar el control del plomo. Las manos de cinco cartas decomisaron cinco cartas a la vez y una clase más fuerte vence a una más débil. Cuando el siguiente jugador esté en una carta, mantén un sencillo grande."
+        }
+      ]
+    },
+    "mahjong-sichuan": {
+      "title": "Sichuan Mahjong",
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Forme una mano ganadora (4 fundas 1 par) para ganar. Sichuan \"Blood Battle\" después de un jugador gana, otros siguen jugando hasta que 3 ganan o la pared está vacía."
+        },
+        {
+          "h": "Suit de vago",
+          "p": "Al principio todo el mundo elige un traje como su traje \"vacío\". No puedes ganar mientras cualquier baldosa de ese traje permanece en tu mano, así que deséchalo temprano - elija el traje que tengas el menor de los. Sichuan Mahjong utiliza sólo los 108 azulejos del traje (sin vientos, dragones o flores) y no tiene chow: sólo se puede pung o kong."
+        },
+        {
+          "h": "Qué es una meld",
+          "p": "Tres tipos: 1Sequencia (3 azulejos consecutivos del mismo palo (por ejemplo. 2o3o4o); 2Triplet (a) 3 azulejos idénticos (por ejemplo. 3o3o); 3Kong (a) 4 baldosas idénticas (cuenta como meld, puntos de bonificación)."
+        },
+        {
+          "h": "Qué es un pared",
+          "p": "La pareja (\"o\") es 2 azulejos idénticos (p. ej. 5o 5o). Una mano ganadora estándar necesita exactamente 1 par."
+        },
+        {
+          "h": "Cómo Pung",
+          "p": "Cuando otro jugador desecha una baldosa que tienes 2 de, puedes hacer un triplete. Después de punging usted debe descartar una baldosa inmediatamente (sin empate), y ese giro no puede ganar por auto-dibujo o kong. Cuando varios jugadores reaccionan a un descarte responden en orden de asiento después del descarte, con prioridad Win. Kong Pung. No hay chow en Sichuan Mahjong."
+        },
+        {
+          "h": "Cómo Kong",
+          "p": "Tres tipos: 1Conceloed Kong (o) - tienes todo el 4 tú mismo; 2Exposed Kong - tienes 3 y un oponente descarta el 4o; 3Added Kong - ya tienes un pung y dibuja el cuarto. Después de cualquier kong dibujas una baldosa de reemplazo de la cola de la pared."
+        },
+        {
+          "h": "Cómo ganar",
+          "p": "Dos maneras: 1Self-draw (o) complete la mano usted mismo; 2Discard win (o) Reclame el descarte de otro jugador. Fórmula: 4 fundas 1 par = victoria. O 7 pares (o)."
+        },
+        {
+          "h": "Patrones ganadores",
+          "p": "Estándar: 4 fundas (secuencias/triplets) 1 par. Ejemplo: 234o567o222,88899o = victoria. Siete pares: 7 pares sin pung/kong (cuatro azulejos idénticos cuentan como dos pares). Ejemplo: 22o55o33o-44o.66o88o99o."
+        },
+        {
+          "h": "Fan & Scoring",
+          "p": "Una victoria vale al menos 1 punto (gana llano). Bonos: auto-dibujados 1, todos los simples (no 1s o 9s) 1, todos los pungs (3o melds puestos, todos pungs/kongs) 2, siete pares, un solo traje, el auto-dibujo de último yobuelo, el 1o de la tercera parte, cada kong 2 a 3, cada \"raíz\" (4 azulejos idénticos en la mano que no estaban konged) . Los puntos igualan al aficionado: en un auto-dibujo cada oponente que aún no ha ganado paga esa cantidad, en un descarte ganar sólo el descarte paga."
+        },
+        {
+          "h": "Kong Pagos (opcional)",
+          "p": "Si el anfitrión enciende \"Wind and Rain\", los puntos de kong cuentan en el resultado de la ronda: un kong expuesto le cuesta al descarte 2 puntos; un kong oculto cuesta a cada oponente que no ha ganado 2 puntos cada uno; un kong añadido cuesta cada uno de ellos 1 punto. Con esto encendido, los pagos de Flower Pig y Big Call al final de la ronda también se aplican."
+        },
+        {
+          "h": "Batalla de sangre",
+          "p": "Después de que un jugador gana, salen. Los jugadores restantes continúan hasta que 3 victorias o vaciares de pared. El primer ganador no es necesariamente el ganador final. Las victorias posteriores pueden anotar más alto."
+        },
+        {
+          "h": "Opciones de habitación",
+          "p": "El anfitrión puede alternar: Batalla de sangre (por defecto; fuera significa los extremos de la ronda en la primera victoria), múltiples ganadores en un descarte, viento y lluvia (puntos de puntuación de cuentas), comprobar Flower Pig en el sorteo, comprobar Big Call at draw, última cuatro azulejos auto-ganar (cuando quedan 4 o menos fichas en la pared, un jugador que puede ganar en un descarte automáticamente y no puede pasar), y intercambiar tres (antes de jugar cada jugador intercambia 3 azulejos del mismo - con el jugador opuesto en un juego de 4 jugadores, rotando por orden de asientocon 3 jugadores, y intercambiándose entre sí con 2). Todo excepto la batalla de sangre está fuera por defecto."
+        },
+        {
+          "h": "Dibujo (o)",
+          "p": "La ronda termina cuando se agota el muro; si nadie ha ganado es un empate. Si el anfitrión habilitó \"check Flower Pig\", los jugadores que aún tienen baldosas de trajes vacíos pagan a los demás; si \"check Big Call\" está en marcha, los jugadores que no están listos (o) pagar a los que están. Estos sólo se comprueban cuando se agota el muro, y los pagos son de suma cero. Ambos se han desactivado por defecto."
+        },
+        {
+          "h": "Puntuación multicorriente",
+          "p": "Después de cada ronda los puntos se añaden a un total de carrera. El ganador se convierte en el siguiente distribuidor; después de un sorteo el trato gira en el sentido de las agujas del reloj. No hay un número fijo de rondas; seguir jugando y las pistas totales más altas."
+        },
+        {
+          "h": "Estrategia ganadora",
+          "p": "1Descarte primero tu traje vacío, no puedes ganar con él; 2Keep \"\" (secuencias parciales como 2o3\" esperando por 1/4o); 3Watch oponentes pungs/kongs deducir su mano; 4In Blood Battle a veces espera para ventilador más grande; 5Prioritizar alcanzando el estatus de \"listo\" (a) lo antes posible."
+        }
+      ]
+    },
+    "mahjong-cantonese": {
+      "title": "Cantonés Mahjong",
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Cantonés - más rápido para completar una victoria de la mano ganadora, y una victoria termina la ronda; si la pared se agota sin ganador la ronda es sorteada. Una victoria anilla su afición como puntos: en un auto-dibujo cada oponente lo paga, en una victoria desechada sólo el descarte paga. Rápido y casual."
+        },
+        {
+          "h": "Tú puedes Chow.",
+          "p": "A diferencia de Sichuan, Cantonese mahjong permite picar. Si el reproductor antes de que usted (upstream) desecha una baldosa con la que puede formar una secuencia, puede comer. Debe desechar inmediatamente después."
+        },
+        {
+          "h": "Represa de la reclamación",
+          "p": "Gana Kong. Pung Chow. Si varios jugadores reclaman al mismo nivel, el más cercano al descarte (en su turno) obtiene prioridad."
+        },
+        {
+          "h": "Cómo Pung",
+          "p": "Desechar coincida con un par en la mano. Pung para hacer triplete. Debe desechar inmediatamente. Obras para todos los azulejos incluyendo honores."
+        },
+        {
+          "h": "Cómo Kong",
+          "p": "Ocupados: empatar los 4. Expuesto: tener 3, oponente descarta el cuarto. Añadido: pung y luego dibuja 4o. Dibuje reemplazo de la pared. - (ganar en reemplazo) ventilador número 1."
+        },
+        {
+          "h": "Cómo ganar",
+          "p": "Autodibujo o descarte de reclamo. Fórmula: 4 fundas y 1 par. Siete parejas también gana."
+        },
+        {
+          "h": "Tipos de ventilador",
+          "p": "Una victoria sencilla vale 1 ventilador. Bonos: auto-dibujo número 1, todos los simples (no 1s, 9s o honores) No 1, ganar en el reemplazo de kong (a) 1, último-tedraw de la misma, todos los pungs (3o melds establecidos, todos los pungs/kongs) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .No. Con la regla opcional de Dragón Rojo Salvaje, ganar con un Dragón Rojo en la mano da a un ventilador número 1."
+        },
+        {
+          "h": "Mínima y tope",
+          "p": "El anfitrión puede establecer un ventilador mínimo para ganar (ninguno / 1 / 3; una mano por debajo del mínimo no puede ganar) y una tapa de ventilador (ninguna / 3 / 4 / 5)."
+        },
+        {
+          "h": "Manos Especiales",
+          "p": "- Tres pungs de . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . Estos sortean la estructura estándar de 4-meldo."
+        },
+        {
+          "h": "Comprar Tiles",
+          "p": "Después de ganar, 4 azulejos se entregan automáticamente de la cola de la pared. Cada viento o dragón (o) entre ellos puntúa 1 ventilador. La cubierta no tiene baldosas. El anfitrión puede apagar esto en la configuración de la habitación."
+        },
+        {
+          "h": "Rondas múltiples",
+          "p": "Las puntuaciones se acumulan en las rondas. El ganador se ocupa a continuación; después de un sorteo el trato gira en el sentido de las agujas del reloj. No hay un número fijo de rondas."
+        },
+        {
+          "h": "Estrategia ganadora",
+          "p": "Priorizar la aplicación rápida de alcanzar el estatus listo; mantener las baldosas medias (4-6), las baldosas del borde (1/9) son difíciles de usar; ver chows/pungs de oponentes para deducir sus manos; no codaja para los grandes aficionados."
+        }
+      ]
+    },
+    "texas": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Texas Hold em apoya hasta 8 jugadores. Cada jugador tiene 2 cartas de hoyo y hace la mejor mano de 5 cartas usando las 5 cartas de la comunidad para ganar la olla. Esta versión es una sesión continua: chips y el botón del distribuidor se llevan de la mano a la mano hasta que sólo un jugador tiene fichas."
+        },
+        {
+          "h": "Chips y persianas",
+          "p": "Cada jugador comienza con 1000 fichas y los mantiene de la mano a mano. El primer distribuidor es al azar, y después de eso el botón se mueve en el sentido de las agujas del reloj al siguiente jugador que todavía tiene fichas. La pequeña persiana es el siguiente asiento y postea 10, y la persiana grande es el asiento después de eso y postea 20. A la cabeza, el traficante pone a la pequeña persiana."
+        },
+        {
+          "h": "Flujo",
+          "p": "Preflop (2 tarjetas de agujero cada uno), flop (3 tarjetas comunitarias), girar (1), río (1), luego enfrentamiento. Cada ronda de apuestas termina antes de la siguiente etapa. Preflop, el asiento después de los grandes actos ciegos primero, y cuando el delantero actúa primero."
+        },
+        {
+          "h": "Acciones",
+          "p": "Dobla desquite la mano. Comprobar pases cuando no hay nada que llamar. La llamada coincide con la apuesta actual. Elevanta establece su apuesta total para la ronda, que debe exceder la apuesta actual por lo menos en el tamaño de la última cría, o ser al menos 20 (una gran ciega) cuando nadie ha apostar esta ronda. Un all-in que está por debajo de la elevación mínima no se reabre la elevación para los jugadores que ya han actuado: sólo pueden llamar o doblar. All-in empuja todas las fichas restantes."
+        },
+        {
+          "h": "Clasificación de manos",
+          "p": "De baja a alta: alta carta, par, dos pares, tres de los tipos, rectos, rubor, casa llena, cuatro de un tipo, rubor. El mejor 5 de las 7 cartas disponibles cuenta. A-2-3-4-5 es la recta más baja (la rueda). Las manos iguales se deciden por los pateadores."
+        },
+        {
+          "h": "Sesión",
+          "p": "Después de cada mano el anfitrión comienza el siguiente. Un jugador con 0 fichas está fuera: sin cartas, sin persianas, pero aún así en la habitación mirando. Cuando sólo un jugador tiene fichas la sesión termina y ese jugador es el campeón; empezar de nuevo comienza una nueva sesión con 1000 fichas cada uno. Una nueva sesión también comienza si un jugador se une o se va."
+        },
+        {
+          "h": "Resultado",
+          "p": "Si todos los demás se doblan, el último jugador gana la olla. De lo contrario, la mejor mano en el enfrentamiento gana la olla. Exactamente iguales las manos partieron la olla, con cualquier chip extraño que vaya al jugador más cercano al que queda del distribuidor. Cuando alguien está todo-en las patatas se dividen en una olla principal y ollas laterales, y cada olla es disputada sólo por los jugadores no plegados que ponen fichas en ella."
+        },
+        {
+          "h": "Consejos",
+          "p": "Elevar con manos iniciales fuertes como pares grandes o as-rey, y no persiga manos débiles desde la posición tardía. Mira el tamaño de las apuestas para leer a los oponentes. Piensa antes de entrar, porque un jugador sin fichas está fuera y ya no se trata."
+        }
+      ]
+    },
+    "flightchess": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Flight Chess es para jugadores de 2-4 con 4 aviones cada uno. El primer jugador en traer los 4 aviones a casa gana. Los jugadores que han terminado se saltan en su turno."
+        },
+        {
+          "h": "Lanzamiento",
+          "p": "Los aviones comienzan en la base. Necesitas un 6 para lanzar. Un avión lanzado se coloca en su celda de inicio y captura cualquier avión enemigo parado allí."
+        },
+        {
+          "h": "La ruta",
+          "p": "La ruta principal tiene 52 celdas y cada asiento comienza 13 celdas separadas. Después de que el camino principal llega un tramo a domicilio de 6 celdas, y usted debe aterrizar exactamente en el paso final (paso 58). El exceso de desprendío te hace rebotar. Entrar en el tramo de casa desde el camino principal no rebota."
+        },
+        {
+          "h": "Captura",
+          "p": "Aterrizar una celda con aviones enemigos envía a cada avión enemigo de vuelta a la base. No hay plazas seguras en esta versión."
+        },
+        {
+          "h": "Ciscas de vuelo y salto",
+          "p": "Paso 8 es la célula de la mosca: aterrizar allí te vuela al paso 32 y te detienes, capturando cualquier cosa en la celda de aterrizaje. Células de su propio color (pasos divisible por 4, excepto paso 8) saltan hacia adelante 4 celdas y detengan, pero sólo si el salto termina antes del paso 52."
+        },
+        {
+          "h": "Rolling",
+          "p": "Rolling un 6 le da otro rollo. Tres 6s en una fila pierden la jugada. Si todos sus aviones están en base o en casa, después de 5 rollos en una fila sin 6 el siguiente rollo está garantizado para ser un 6."
+        },
+        {
+          "h": "Sin movimiento legal",
+          "p": "Si ningún avión puede moverse, el giro se salta automáticamente, aunque un 6 todavía otorga otro rollo. Los colores de los aviones se asignan al azar y sólo son cosméticos."
+        },
+        {
+          "h": "Consejos",
+          "p": "Utilice 6s para lanzar más aviones. Prefiere los aterrizajes que capturen o desencadenen una mosca o salten. Cuenta tus escaleras cerca de casa para evitar rebotar."
+        }
+      ]
+    },
+    "snakebattle": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "2 a 6 jugadores dirigen serpientes al mismo tiempo en un campo 28x20. La última serpiente viva gana. Cada serpiente comienza 3 celdas largas desde un punto de desove diferente."
+        },
+        {
+          "h": "Controles",
+          "p": "Las teclas de flecha o WASD; en los teléfonos deslizar en el tablero o usan las flechas en pantalla. Las serpientes adelantan una celda cada 0,12 segundos y no pueden revertir directamente (un giro de 180 grados se ignora)."
+        },
+        {
+          "h": "Alimentos",
+          "p": "Siempre hay una manzana en el campo y una nueva aparece en una celda libre después de ser comido. Comer te crece por 1 y da 1 punto. La puntuación es sólo para exhibición y no decide el ganador."
+        },
+        {
+          "h": "Morir",
+          "p": "Mueres golpeando una pared, cualquier cuerpo de serpientes (tu propio y los cuerpos de serpientes muertos incluidos), o por dos cabezas entrando en la misma celda. Dos cabezas intercambiando lugares matan a ambos. Una celda que la cola se está dejando puede entrar de inmediato, a menos que esa serpientes esté creciendo."
+        },
+        {
+          "h": "Cuerpos",
+          "p": "Una serpiente muerta permanece en la pizarra como un obstáculo hasta que termina la ronda, por lo que el campo se vuelve más concurrido."
+        },
+        {
+          "h": "Ganando",
+          "p": "La ronda termina cuando a lo sumo una serpiente está viva y ese superviviente gana. Si las últimas serpientes mueren en la misma garra de la misma garra de la garra de la misma, es un empate. Cada ronda dura como mucho 3 minutos; cuando se agota el tiempo más larga gana la serpiente viva más larga, y las longitudes iguales son un empate."
+        },
+        {
+          "h": "Consejos",
+          "p": "Permanezca cerca de los bordes y el exterior de la manada, y use cadáveres para encajar a los oponentes; no se sumerja en puntos apretados para una manzana. Se necesitan al menos 2 jugadores; los bots pueden llenar asientos."
+        }
+      ]
+    },
+    "chinesechess": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Comprobar al general enemigo. El tablero es 9x10 con 16 piezas por lado; el rojo está en la parte inferior y se mueve primero."
+        },
+        {
+          "h": "Moves de piezas",
+          "p": "Chariot: cualquier distancia en línea recta, no puede saltar. Caballo: se mueve como una L, bloqueada si la plaza a su lado en su primer paso (hetero) está ocupada. Cannon: se mueve como un carro, pero sólo captura saltando sobre exactamente una pieza (la pantalla). Elefante: dos cuadrados en diagonalmente, bloqueados si el punto medio está ocupado, no puede cruzar el río. Asesora: una plaza en diagonal dentro del palacio. General: una plaza ortogonal dentro del palacio. Soldado: un paso adelante ante el río; después de cruzarlo también puede dar un paso al lados, nunca hacia atrás."
+        },
+        {
+          "h": "Control y volar general",
+          "p": "Después de su movimiento su propio general no debe ser atacado, y los dos generales no deben enfrentarse entre sí en un archivo sin nada entre ellos. Los movimientos que rompen esto no se aceptan."
+        },
+        {
+          "h": "Ganando",
+          "p": "Si el jugador a moverse no tiene movimiento legal, pierde, ya sea chequeado o estancado. Cuando una posición ocurre tres veces: un lado que dio cheque durante todo el ciclo (chequeo perpetuo) pierde; si ambos lados o ninguno lo hizo, es un empate. 120 pliegues consecutivos (60 por lado) sin captura también es un empate."
+        },
+        {
+          "h": "Configuración de partidos",
+          "p": "La habitación puede utilizar el mejor de 1, 3 o 5; entre juegos los asientos intercambian para que el lado rojo (primero) se alterna."
+        },
+        {
+          "h": "Controles y consejos",
+          "p": "Haz clic en una de tus piezas para seleccionarlo y ver dónde puede ir, a continuación, haga clic en el objetivo. Los movimientos ilegales son rechazados por el servidor. Desarrolle chaurros y caballos temprano, use cañones para pinar, y compruebe si su general está expuesto a un cañón o carro."
+        }
+      ]
+    },
+    "chess": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Ajedrez estándar bajo reglas internacionales completas. Dos jugadores; el asiento 1 juega blanco y se mueve primero. Comprobar al rey enemigo para ganar."
+        },
+        {
+          "h": "Movimiento",
+          "p": "Haz clic en una de tus piezas para ver puntos verdes en cuadrados legales, con un anillo rojo en las capturas, a continuación, haga clic en el objetivo. Sólo se aceptan movimientos legales, y debes salir de control."
+        },
+        {
+          "h": "Modos especiales",
+          "p": "Se apoya el casting, en el pase y el ascenso. Un peón que llega a la última fila abre una opción de promoción (reina, torre, obispo, caballero); sin elección se convierte en una reina."
+        },
+        {
+          "h": "Resultados",
+          "p": "Checkmate gana para el movimiento. Dibujos: estancamiento, material insuficiente para aparearse, repetición triple y la regla de 50 movimientos."
+        },
+        {
+          "h": "No incluido",
+          "p": "No hay botón de renuncia y no hay reloj de ajedrez; los juegos son intempestivos."
+        },
+        {
+          "h": "Coincideces",
+          "p": "El anfitrión puede elegir un solo juego, el mejor de 3 o el mejor de 5. Los asientos intercambian entre partidos por lo que el primer movimiento alterna. Los sorteos no dan victoria; el jugador con más victorias se lleva el partido."
+        },
+        {
+          "h": "Bots y Consejos",
+          "p": "Puedes añadir un bot y elegir su dificultad. Controla el centro, desarrolla a caballeros y obispos temprano y castillo; después de cada movimiento comprueba si una pieza desprotegida puede ser capturada."
+        }
+      ]
+    },
+    "checkers": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Captura todas las piezas opuestas o deje al oponente sin movimiento legal."
+        },
+        {
+          "h": "Tablero y configuración",
+          "p": "Tablero 8x8, cuadrados oscuros solamente, 12 hombres por lado en las tres filas más cercanas a cada jugador. Rojo (asiento 1, en la parte inferior) se mueve primero; el negro está en la parte superior."
+        },
+        {
+          "h": "Hombres",
+          "p": "Un hombre se mueve una plaza diagonal hacia adelante en una plaza vacía y nunca puede moverse hacia atrás. También captura sólo hacia adelante: saltar sobre una pieza enemiga adyacente sobre la plaza vacía justo detrás de ella, y la pieza saltada es removida."
+        },
+        {
+          "h": "Reyes",
+          "p": "Un hombre que llega a la fila lejana (arriba de rojo, fondo para negro) se convierte en rey. Un rey se mueve o captura en diagonal en las cuatro direcciones, pero sólo una plaza a la vez (no hay reyes voladores)."
+        },
+        {
+          "h": "Captura forzada",
+          "p": "Si existe alguna captura debe capturar; no se permite un movimiento sencillo. Después de una captura, si la misma pieza puede saltar de nuevo desde donde aterrizó, debe seguir saltando; si hay varias opciones que elijas. Si un hombre se convierte en rey en medio de un salto, su turno termina de inmediato."
+        },
+        {
+          "h": "Ganando",
+          "p": "Usted gana cuando, después de su movimiento, el oponente no tiene piezas o ningún movimiento legal. Una posición repetida tres veces (el mismo lado para moverse), o 80 pliegues consecutivos (40 por lado) sin captura y sin movimiento de hombre, es un empate."
+        },
+        {
+          "h": "Configuración de partidos",
+          "p": "La habitación puede utilizar la mejor de 1, 3 o 5; entre juegos los asientos intercambian para que el primer movimiento se alterna."
+        },
+        {
+          "h": "Controles y consejos",
+          "p": "Haz clic en una de tus piezas, luego un cuadrado de objetivo; durante un salto múltiple sigue haciendo clic en el siguiente cuadrado de aterrizaje. Los objetivos legales están marcados. Mantén tu fila de espaldas el mayor tiempo posible para retrasar a los reyes enemigos, y cuidado de los oficios que te obliguen a capturar en un salto múltiple."
+        }
+      ]
+    },
+    "connect4": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "En una tabla vertical de 7 columnas por 6 filas, sea el primero en conectar cuatro de sus discos horizontal, vertical o diagonal."
+        },
+        {
+          "h": "Derribo de discos",
+          "p": "En su turno elija una columna; el disco cae a la ranura vacía más baja de esa columna. No se puede utilizar una columna completa. Amarillo (santo 1) va primero, rojo (asiento 2) segundo."
+        },
+        {
+          "h": "Ganar y dibujar",
+          "p": "Después de cada caída el tablero comprueba la fila, columna y ambas diagonales durante 4 o más en una fila. Si las 42 ranuras se llenan sin cuatro, el juego es un empate."
+        },
+        {
+          "h": "Controles",
+          "p": "Haga clic en cualquier lugar de una columna (arriba o cualquier celda) para soltar un disco. A su vez, las columnas jugables están marcadas, y el último movimiento se destaca."
+        },
+        {
+          "h": "Consejos",
+          "p": "La columna central se une a la mayoría de las líneas, así que tómalo temprano. Bloque tres seguidos cuya próxima ranura es jugable. Cuidado con las trampas: no sueltes un disco que permita al oponente colocar uno encima y completar cuatro."
+        }
+      ]
+    },
+    "reversi": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Cuando el juego termina, el jugador con más discos en el tablero gana."
+        },
+        {
+          "h": "Tablero y configuración",
+          "p": "La habitación puede utilizar un tablero 8x8, 10x10 o 12x12. El juego comienza con 4 discos en el centro, dos por jugador, colocados en diagonal. Negro (sede 1) se mueve primero."
+        },
+        {
+          "h": "Colocando discos",
+          "p": "Usted debe colocar un disco en una celda vacía para que en al menos una de las 8 direcciones una carrera de discos oponentes se cierra por uno de sus propios discos. Todos esos discos oponente entre corchetes se voltean a su color. Una célula que no da vueltas nada es ilegal."
+        },
+        {
+          "h": "Sin movimiento legal",
+          "p": "Sin movimiento legal debes pasar; con un movimiento legal disponible no puedes pasar. Si después de su movimiento el oponente no tiene movimiento legal, se mueve de nuevo."
+        },
+        {
+          "h": "Final y resultados",
+          "p": "El juego termina cuando ninguno de los dos jugadores tiene una junción legal (incluyendo una tabla completa). El jugador con más discos gana; igual número es un empate."
+        },
+        {
+          "h": "Configuración de partidos",
+          "p": "La habitación puede utilizar la mejor de 1, 3 o 5. Entre juegos los asientos intercambian por lo que el primer movimiento alterna."
+        },
+        {
+          "h": "Controles y consejos",
+          "p": "Haga clic en una celda vacía para jugar; los puntos débiles marcan movimientos legales. Las esquinas nunca pueden ser volteadas, por lo que son muy valiosas, mientras que las células junto a un rincón a menudo lo regalan. Vola pocos discos temprano para mantener la movilidad, y agarre más cerca del final."
+        }
+      ]
+    },
+    "go9": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "9x9 Go se juega en una tabla 9 por 9. Los jugadores alternan colocando piedras, y el objetivo es rodear más territorio. El negro es el jugador 0 y se mueve primero."
+        },
+        {
+          "h": "Colocación y captura",
+          "p": "Las piedras se colocan en las intersecciones y nunca se mueven. Una libertad es un punto adyacente vacío. Un grupo sin libertades es capturado y removido. Una juegue puede capturar piedras enemigas que no les quedan libertades."
+        },
+        {
+          "h": "Movimientos prohibidos",
+          "p": "El suicidio (un movimiento que deja a su propio grupo sin libertades) es ilegal a menos que capture piedras enemigas. Ko: después de que una sola piedra es capturada, el oponente no puede recuperar inmediatamente en el mismo punto y debe esperar un giro."
+        },
+        {
+          "h": "Fin de juego y piedras muertas",
+          "p": "Después de dos pases consecutivos el partido entra en una fase de anotación. O el jugador puede tocar una piedra para marcar o desmarcar a todo su grupo como muerto, y cualquier cambio elimina ambas confirmaciones. Cuando ambos jugadores presiona Aceptar, se eliminan las piedras muertas y el juego se puntúa. Cualquier jugador puede presionar a Reanuda para que vuelva a jugar, y el oponente se muda después. Para evitar infinidad de partidos también termina cuando el conteo de movimientos alcanza los 200."
+        },
+        {
+          "h": "Anotación de área",
+          "p": "Se utiliza la puntuación del área china: cada lado puntúa sus piedras en el tablero más las regiones vacías tocadas sólo por su propio color. Debido a que Black se mueve primero, Negro da 3.75 piedras de komi, que es 7.5 puntos, por lo que la puntuación negra = área menos 7.5. La puntuación más alta gana y un empate exacto es un empate."
+        },
+        {
+          "h": "Modo de partido",
+          "p": "En la configuración de la habitación puede elegir un solo juego, lo mejor de 3 o lo mejor de 5. Los asientos intercambian después de cada partido por lo que el primer movimiento alterna. La dificultad de bo Bot también se puede elegir en la habitación."
+        },
+        {
+          "h": "Consejos",
+          "p": "Primero toma esquinas, luego lados. Mantén tus piedras conectadas y con las libertades en lugar de dispersas. Recuerda el komi al contar el juego final."
+        }
+      ]
+    },
+    "drawguess": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Dibuja, adivina, y pasa mensajes con amigos. El anfitrión puede elegir entre el dibujo en vivo con adivinación en tiempo real (Modo de Etapa) o una cadena telefónica donde los mensajes se desvían hilarantemente fuera de curso."
+        },
+        {
+          "h": "Dos modos",
+          "p": "Modo de etapa: un artista se anima mientras todo el mundo corre adivinar (los intentos ilimitados; los espacios y el caso son ignorados). Las conjeturas anteriores obtienen más puntuación (mínimo 2 puntos, 10 si no cronometradas) y el artista obtiene 1 punto por adivino correcto. Una ronda termina cuando todo el mundo ha adivinado o se acaba el tiempo; todo el mundo es artista una vez y el total más alto gana. Cadena telefónica: El jugador 1 ve una palabra y la dibuja Jugador 2 adivina del dibujo El jugador 3 se extrae de esa conjetura alternando hasta el último jugador. Entonces todo el mundo vota si el resultado final todavía coincide con la palabra original; si es así, el jugador que comenzó la cadena obtiene 3 puntos. Todo el mundo empieza una cadena y el total más alto gana."
+        },
+        {
+          "h": "Selección de palabras",
+          "p": "El primer artista escoge una palabra de varios candidatos (número ajustable en la configuración de la habitación). Timer auto-selecciona la primera opción si te quedas sin tiempo."
+        },
+        {
+          "h": "Dibujo",
+          "p": "Cuando sea tu turno de dibujar, boceto basado en la palabra dada (o la conjetura anterior). Camaro de colores, cepillo de ancho, utilizar el borrador y lienzo claro. Auto-sumite cuando se acabe el tiempo."
+        },
+        {
+          "h": "Adivina",
+          "p": "Cuando sea tu turno de adivinar, mira el dibujo anterior y escribe tu mejor conjetura. Tu respuesta se convierte en la palabra para el próximo artista."
+        },
+        {
+          "h": "Revelar y votar",
+          "p": "Después de que todo el mundo termina, la cadena completa se revela paso a paso: Palabra original. Dibujo. Todos votan 'iniciar el original' o 'a la deriva'; una mayoría (o un empate) cuenta como partido y el jugador titular anilla 3 puntos, de lo contrario 0. Luego el siguiente jugador comienza una nueva cadena, hasta que todo el mundo ha empezado una."
+        },
+        {
+          "h": "Configuraciones de la habitación",
+          "p": "El anfitrión puede elegir categorías de palabras (Animales, Comida, Idiomas, Internet Slang, etc.), establecer límites de tiempo de dibujo/diputación, número de palabras candidatas, y añadir palabras personalizadas."
+        }
+      ]
+    },
+    "monopoly": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Quiebra a sus oponentes comprando propiedades y cobrando alquiler. Sé el último jugador de pie. Todo el mundo empieza con $1500."
+        },
+        {
+          "h": "Movimiento",
+          "p": "A tu turno, haz clic en \"Roll Dice\" para avanzar por el total de ambos dados. Pasar o aterrizar en GO cobra $200. Los dobles rodantes te permiten rodar de nuevo una vez que tu aterrizaje se asiente; un tercer doblete consecutivo te envía directo a la cárcel sin moverte."
+        },
+        {
+          "h": "Compra y Alquiler",
+          "p": "Terrenos en una propiedad/carrilería/utilidad no definida para comprarla (decline y se queda sin propiedad - sin subastas). Aterrizaje en otra persona cuesta alquiler: alquiler de propiedad sigue la tarjeta impresa y crece con las casas; los ferrocarriles cobran $25/$50/$100/$200 por 1/2/3/4 propiedad; los servicios públicos cobran 10x el total de dados."
+        },
+        {
+          "h": "Juego de propiedades & Edificio",
+          "p": "Poseer cada propiedad de un grupo de color es un monopolio: alquiler no mejorado dobles, y en su turno por su cuenta se pueden comprar casas (cada uno cuesta la mitad del precio de la propiedad, hasta 5 = Hotel) para aumentar drásticamente el alquiler."
+        },
+        {
+          "h": "Tarjetas de azar",
+          "p": "Aterring en \"oportunidad\" saca una tarjeta: ganar o perder dinero, cobrar $50 de cada jugador, adelantar o volver, volver a GO, ir directamente a la cárcel, o mantener una tarjeta de alquiler Libre que renuncia a un pago de alquiler (propiedades, ferrocarriles y servicios públicos) y luego se agota. Una tarjeta que te mueve resuelve el nuevo espacio (comprar, alquiler, impuestos)."
+        },
+        {
+          "h": "Impuestos y otros espacios",
+          "p": "El espacio del \"impuesto por ingresos\" cuesta $200. \"Sólo visita\" y \"Aparcamientos Libres\" no hacen nada."
+        },
+        {
+          "h": "Jail",
+          "p": "Aterrizaje en \"Ve a la cárcel\" o dibujando la tarjeta de la cárcel te envía a la cárcel. Cada vuelta allí, rollo: dobles te libera y te mueves por ese rollo (no hay rollo extra para él); después de 3 rollos fallidos pagas $50 y te mueves por el tercer rollo."
+        },
+        {
+          "h": "Sistema de negociación",
+          "p": "A tu vez, puedes intercambiar propiedades y dinero en efectivo con otros jugadores activos. Haga clic en \"Comercio\" para seleccionar un socio, elegir propiedades para cambiar y especificar edulcorantes en efectivo. Nota: las propiedades en un grupo de color que tiene casas construidas no se pueden negociar. Una oferta comercial debe ser respondida en 30 segundos, de lo contrario cuenta como declinó."
+        },
+        {
+          "h": "Quiebra",
+          "p": "En el momento en que tu efectivo va negativo estás en bancarrota y eliminada, y tus propiedades se deshaceron. El último jugador de pie gana."
+        },
+        {
+          "h": "Límite de tiempo",
+          "p": "El anfitrión puede establecer un límite de redondo: 30 / 50 / 80 rondas o ilimitados (por defecto 50). Una ronda es un turno para cada jugador sobreviviente (un doble re-roll no comienza una nueva ronda). Al límite, los jugadores se clasifican por los activos totales (cash y precios de propiedad, costos de casa) y las victorias más ricas; activos iguales van al jugador con más efectivo."
+        }
+      ]
+    },
+    "suikabattle": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Suelta la fruta en su recipiente; dos frutas idénticas que se limitan en la siguiente más grande y antogan puntos. En multijugador, los primeros contenedores en desbordarse están noqueados y los últimos en pie ganan."
+        },
+        {
+          "h": "Controles",
+          "p": "Mueva el ratón o el dedo para apuntar y haga clic (o levante el dedo) para soltar la fruta actual; la siguiente está prevista. Hay un enfriamiento de unos 0,6 segundos entre gotas. Los frutos eliminados son al azar entre los 5 más pequeños."
+        },
+        {
+          "h": "Caenda de frutas",
+          "p": "Hay 11 frutas: cereza, fresa, uva, naranja, limón, kiwi, tomate, melocotón, piña, coco, sandía. Dos de una clase hacen la siguiente; dos sandías desaparecen juntos."
+        },
+        {
+          "h": "Adobo",
+          "p": "Una fusión anota los puntos de la nueva fruta: 1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66. Dos cerezas haciendo una fresa dan 3 puntos; dos sandías que desaparecen dan 66. Dejando solos no anota nada."
+        },
+        {
+          "h": "Desbordamiento",
+          "p": "Si una fruta se apoya por encima de la línea de peligro, casi inmóvil, durante unos 2 segundos, ese jugador está fuera. La física se ejecuta en cada navegador; el servidor solo rastrea puntuaciones y eliminaciones."
+        },
+        {
+          "h": "Ganando",
+          "p": "En multijugador el último jugador no desborde victorias independientemente de la puntuación; si todo el mundo se desborda, la puntuación más alta gana y los lazos van al asiento inferior. El juego en solitario se extiende hasta el desbordamiento y su puntuación final es el resultado. 1 a 4 jugadores."
+        },
+        {
+          "h": "Consejos",
+          "p": "Mantenga las frutas grandes juntas en un lado y las pequeñas a su lado esperando para fusionarse; evite dejar que las frutas se asienten cerca de la línea. En un partido contra partido, el juego seguro supera el apilamiento codicioso."
+        }
+      ]
+    },
+    "sheeptile": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Sheep Tile es un juego a juego para jugadores de 1-6. Haga clic en las baldosas para colocarlas en una bandeja de 7 ranuras, y tres azulejos del mismo patrón se despejan automáticamente. El primer jugador en despejar las victorias del nivel 2."
+        },
+        {
+          "h": "Alguideas clics",
+          "p": "Sólo puedes hacer clic en las fichas que no están cubiertas. Una baldosa se cubre cuando una baldosa más alta se superpone por más de una anchura celular en ambas direcciones. Una baldosa clic entra en la bandeja, y tres azulejos idénticos despejados y da 3 puntos."
+        },
+        {
+          "h": "Perder",
+          "p": "La bandeja tiene 7 ranuras y un jugador es eliminado cuando se llena. Si todos son eliminados, la puntuación más alta gana. Si solo un jugador sobrevive, ese jugador gana."
+        },
+        {
+          "h": "Niveles",
+          "p": "El nivel 1 tiene 24 fichas con 6 patrones como calentamiento. El nivel 2 tiene 102 fichas con 14 patrones: una pirámide de 70, dos columnas laterales de 6, y dos colas de 10 azulejos boca abajo. Los diseños están garantizados para ser solucionables."
+        },
+        {
+          "h": "Atribuciones",
+          "p": "Cada potencia se puede utilizar una vez por nivel y reiniciar en un nuevo nivel. Deshacer devuelve la última baldosa colocada en la bandeja. Shuffle reordena los patrones de las baldosas restantes. Pop 3 elimina las primeras 3 baldosas de la bandeja."
+        },
+        {
+          "h": "Opción de habitación: mismo tablero",
+          "p": "Por defecto, así que todos juegan la misma tabla y carreras. Si se apaga, cada jugador obtiene una disposición aleatoria independiente de patrones."
+        },
+        {
+          "h": "Consejos",
+          "p": "Mira las capas inferiores antes de recoger, y mantén las ranuras de repuesto libres. Guarda poderes por el momento la bandeja está casi llena. Recoge patrones de emparejamiento en grupos en lugar de llenar la bandeja con azulejos dispersos."
+        }
+      ]
+    },
+    "sanguo": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "4-8 jugadores, cada uno con un papel oculto (el señor es público). El señor y los leales deben derrotar a todos los rebeldes y al espía; los rebeldes deben matar al señor; el espía gana superando a todos y terminando al señor en un duelo."
+        },
+        {
+          "h": "Gira.",
+          "p": "Todo el mundo comienza con 4 cartas; el señor tiene 1 max de salud y va primero. Cada turno: resolver las cartas en su zona de juicio (Indulgence, Rayo) --- dibuje 2 cartas de juego - . Descarte hasta tu salud actual. Puede jugar un Slash por turno (ilimitado con el Crossbow Repeating)."
+        },
+        {
+          "h": "Tarjetas básicas",
+          "p": "Slash golpea a un jugador en rango, que debe jugar un Dodge o perder 1 salud. Peach cura 1 (no utilizable a plena salud). A 0 salud estás muriendo: cualquiera puede jugar a un melocotón para salvarte, de lo contrario mueres y desechas todas tus cartas."
+        },
+        {
+          "h": "Trucos",
+          "p": "Desmantelar, Snatch, Duel, Blade Borrowed Blade, Barbarian Raid, Arrow Barrage, Peach Garden, Harvest, Windfall, Indulgence y Rayo. Nullify cancela cualquier truco y puede anularse."
+        },
+        {
+          "h": "Equipo de equipo",
+          "p": "Las armas establecen tu rango de ataque y añaden efectos, la armadura defiende, un caballo número 1 te hace más difícil de alcanzar y un caballo -1 acerca a otros."
+        },
+        {
+          "h": "Generalidades",
+          "p": "Todo el mundo tiene un general al azar cuyas habilidades se enumeran debajo de la mano. Liu Bei, Sun Quan, Hua Tuo y Diao Chan tienen habilidades activas (picar cartas y objetivos, luego tocar la habilidad); el resto son habilidades pasivas o de conversión."
+        },
+        {
+          "h": "Recompensas y penalidades",
+          "p": "Matar a un rebelde saca 3 cartas; un señor que mata a un leal descarte todas las cartas y equipo."
+        },
+        {
+          "h": "Consejos",
+          "p": "Toca una carta para seleccionarla, luego toca un asiento si necesita un objetivo. Cuando se le pide que juegue Dodge, Nullify o Peach, toca Pass para declinar. La fase de juego se limita a 40 s y las respuestas a unos 10-15 s; en el tiempo de espera su vuelta termina o la respuesta cuenta como un pase. No hay habilidades de señor en esta versión. Los botes pueden llenar asientos vacíos."
+        }
+      ]
+    },
+    "werewolf": {
+      "sections": [
+        {
+          "h": "Cómo funciona",
+          "p": "El teléfono es el moderador. Por la noche, sólo los jugadores con una acción ven indicaciones; todos los demás ven caídas de la noche. Durante el día hablas en persona, o eliges chat mecanografiado en la configuración de la habitación y escribes en el teléfono; el orden de hablar y los votos siempre corren por teléfono."
+        },
+        {
+          "h": "Funciones",
+          "p": "Roles escala con la tabla: 6 jugadores = 2 lobos, Seer, Bruja, 2 aldeanos; 7 añade el Cazador; 8-10 tienen 3 lobos y más aldeanos; 11-12 añadir el Idiot (12 jugadores = 4 lobos). Tu tarjeta de rol se mantiene boca abajo hasta que la toca."
+        },
+        {
+          "h": "Noche",
+          "p": "Los lobos se ponen de acuerdo en una víctima (o sin muerte) y el vidente revisa a un jugador y se entera de si son un lobo. Entonces la bruja puede usar el antídoto contra la víctima (nunca en sí misma) o el veneno en nadie; cada poción se puede usar sólo una vez por juego, y sólo una por noche."
+        },
+        {
+          "h": "Día",
+          "p": "El primer día se puede elegir un sheriff: los candidatos hablan, los demás votan. Luego se anuncian muertes, las primeras noches dan las últimas palabras, todo el mundo vivo habla a su vez, luego se sigue una discusión abierta (se termina temprano una vez que todos aprovechan Ready para votar), y luego el voto del exilio; el jugador exiliado da las últimas palabras. El voto del sheriff cuenta 1,5 en el voto del exilio y hablan último. Un empate lleva a discursos de tie-break y una revota; un segundo empate a nadie."
+        },
+        {
+          "h": "Chate que mecanografiado",
+          "p": "Con chat mecanografiado en: durante los discursos de paso dados sólo el orador actual puede escribir; en la discusión abierta y el voto que todo jugador vivo puede hablar; por la noche los lobos consiguen un canal sólo pueden leer; los jugadores que están fuera sólo pueden ver, aparte de sus últimas palabras."
+        },
+        {
+          "h": "Atribuciones",
+          "p": "El Cazador puede dispararle a alguien cuando muera, a menos que sea envenenado. El idiota sobrevive a su primer exilio revelando pero pierde su voto. Un sheriff moribundo pasa o destroza la placa."
+        },
+        {
+          "h": "Ganando",
+          "p": "El pueblo gana cuando todo lobo está fuera. Los lobos ganan cuando todos los papeles especiales o todos los aldeanos están fuera."
+        },
+        {
+          "h": "Configuraciones de la habitación",
+          "p": "El anfitrión elige cómo la gente habla (cara a cara o charla mecanografiada), la duración de la discusión abierta (o fuera), el tiempo del habla y si hay una elección del sheriff. Los botes pueden llenar asientos vacíos; actúan al azar y son principalmente para probar el juego."
+        }
+      ]
+    },
+    "truthdare": {
+      "sections": [
+        {
+          "h": "Qué es esto",
+          "p": "Una herramienta de partido sin ganador y sin condición final. Decide quién pierde fuera de la aplicación (por ejemplo, rock-paper-scissors); el perdedor vuelve y dibuja una tarjeta."
+        },
+        {
+          "h": "Dibujo",
+          "p": "Cualquier jugador puede tocar la Verdad, Atrévete o aleatorio en cualquier momento; no hay orden de giro. El azar escoge la verdad o atreverte 50/50 (o cualquier tipo tiene cartas). La tarjeta se muestra en cada pantalla y los últimos 12 sorteos se guardan en la historia."
+        },
+        {
+          "h": "Barajas incorporadas",
+          "p": "Hay cuatro cubiertas: Icebreaker, Party, Deep Truths y Dare Challenge, cada una con 6 verdades y 6 atrevidos. Los sorteos son al azar, por lo que una carta puede repetirse."
+        },
+        {
+          "h": "Tarjetas personalizadas",
+          "p": "En los ajustes de la habitación se puede marcar en qué cubiertas están y añadir sus propias verdades y atrevimiento, uno por línea (semicolons también separados), hasta 80 de cada uno."
+        },
+        {
+          "h": "Retropasos",
+          "p": "Si no se marca ninguna cubierta, se utilizan cubiertas todas las incorporadas. Si las barajas elegidas no tienen cartas de un tipo, cae de nuevo a las cubiertas por defecto. Una cubierta personalizada vacía no está activada."
+        },
+        {
+          "h": "Jugadores",
+          "p": "2 a 10 jugadores. Acordar las reglas de la casa; la persona que dibuja completa la carta, o sigue cualquier estilo de juego que a su grupo le guste."
+        },
+        {
+          "h": "Consejos",
+          "p": "Elija barajas para que coincida con la multitud: rompientes de hielo para nuevos conocidos, verdades profundas para amigos cercanos. Redraw o acepta saltarse una tarjeta con la que nadie se sienta cómodo."
+        }
+      ]
+    },
+    "hearts": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Los corazones son exactamente 4 jugadores, 13 cartas cada uno. El objetivo es llevarse el menor número de puntos posible: cada corazón es 1 punto y la reina de las espadas es 13, por 26 puntos por ronda. El juego termina cuando cualquiera alcanza los 100 puntos, y el total más bajo gana. Si el total más bajo está empatado, el juego continúa."
+        },
+        {
+          "h": "Pasando",
+          "p": "Cada ronda comienza pasando 3 cartas. Los ciclos de dirección: izquierda, derecha, cruzado, y luego sin paso. En la jugada de ronda sin pase comienza de inmediato. Si confirma sin elegir, las 3 tarjetas más altas se pasan automáticamente."
+        },
+        {
+          "h": "Jugando trucos",
+          "p": "El poseedor de los 2 clubes lidera y debe jugarlo en el primer truco. Después de eso debes seguir el traje guiado, y si no tienes nada puedes descartar nada. En el primer truco no puedes desechar un corazón o la reina de las espadas si tienes otra carta."
+        },
+        {
+          "h": "Corazones rompiendo",
+          "p": "Los corazones no se pueden llevar hasta que se haya tocado un corazón, a menos que sostengas sólo corazones. Sólo un corazón rompe corazones. Jugar a la reina de las espadas no lo hace."
+        },
+        {
+          "h": "Ganando un truco",
+          "p": "La carta más alta del traje lideró gana el truco. El ganador recoge todas las tarjetas de puntos en él y lidera el siguiente truco."
+        },
+        {
+          "h": "Disparando a la luna",
+          "p": "Si un jugador se lleva los 26 puntos en una ronda, ese jugador anota 0 y cada uno de los otros tres anotó 26. Esto es arriesgado y solo vale la pena intentarlo con mano extrema."
+        },
+        {
+          "h": "Redimensiones de bot",
+          "p": "Puedes elegir la dificultad de bot en la habitación. Los niveles más altos cuentan las tarjetas mejor y son mejores para esquivar o verter puntos."
+        },
+        {
+          "h": "Consejos",
+          "p": "Alejen las grandes cartas y la reina, as y rey de las espadas. Mira a dónde va la reina de las espadas y evita terminar con ella. Deja tarjetas altas peligrosas temprano."
+        }
+      ]
+    },
+    "battleship": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Un duelo naval de dos jugadores en un mar 10x10. Coloca tu flota, luego toma turnos disparando al mar enemigo. Hunde las 5 naves enemigas primero en ganar."
+        },
+        {
+          "h": "Colocación",
+          "p": "La flota es fija: portaaviones 5, acorazado 4, crucero 3, submarino 3, destructor 2. Colóquelos en orden sin solapamiento o saliendo de la tabla, aunque los barcos puedan tocar. Arrastre desde la bandeja o toque una celda; toque, el botón girar o el clic derecho interruptores horizontales y verticales. Ambos bandos se colocan al mismo tiempo y la batalla comienza cuando ambos están hechos."
+        },
+        {
+          "h": "Disparos",
+          "p": "Seat 1 dispara primero. Elige una célula del mar enemigo por disparo; una celda ya disparada no se puede disparar de nuevo. El resultado es fallar, golpear o hundido."
+        },
+        {
+          "h": "Vuelca",
+          "p": "Un golpe no da vueltas extra. Después de cada disparo, golpe o falla, la vuelta pasa al rival."
+        },
+        {
+          "h": "Se hundiendo",
+          "p": "Cuando hundes una nave, su tipo y contorno completo se les revelan, lo que te ayuda a planificar contra las naves restantes."
+        },
+        {
+          "h": "Ganando",
+          "p": "El primero en hundir las 5 naves enemigas gana; no hay empate. Las posiciones de la nave enemiga se muestran después del juego."
+        },
+        {
+          "h": "Bots y Consejos",
+          "p": "Puedes añadir un bot y elegir su dificultad. No siempre abrace los bordes o enlaces los barcos de línea; cuando obtienes un golpe, sondeas a los cuatro vecinos, y buscas en un patrón de tablero de chequeras ya que cada barco tiene al menos 2 celdas de largo."
+        }
+      ]
+    },
+    "pool": {
+      "sections": [
+        {
+          "h": "Goles y modos",
+          "p": "Los ajustes de la habitación eligen entre Chino de 8 bolas (por defecto) y Snooker. En chino de 8 bolas, claros Sólidos (1-7) o rayas (9-15) y se embolsan legalmente la bola de 8 en una mesa de bolsillo más apretado. En Snooker, anota más puntos que tu oponente usando 15 rojos y 6 colores."
+        },
+        {
+          "h": "Controles",
+          "p": "Arrastre a cualquier lugar sobre la mesa para apuntar con la línea de guía. Establezca la potencia con la barra de alimentación y ponga la parte superior, hacia atrás o el lado gire en el widget de la bola de cue antes de pulsar Shoot. Durante la bola en la mano, tocar o arrastrar sobre la mesa para colocar la bola de taco, luego tocar Confirmar Place."
+        },
+        {
+          "h": "Reglas chinas de 8 bolas",
+          "p": "El partido comienza con balón en la mano detrás de la cuerda de cabeza para el descanso. Una rotura legal debe ollar por lo menos 1 bola de objeto o enviar al menos 4 bolas de objeto a un cojín, de lo contrario el estante se reinicia y el oponente se rompe. La mesa se mantiene abierta después del descanso; encaja la bola de 8 en un descanso legal la remecha y el interruptor continúa (o le da al oponente bola-en-hand detrás de la cuerda de la cabeza si se rasca). En una mesa abierta, los grupos se deciden cuando un jugador legalmente en maceta una pelota del mismo grupo que la bola de primer golpe; golpear la bola de 8 primero es una falta. Si no hay bola en macetas, al menos una bola debe golpear un cojín después del contacto. Las faltas no rompidas otorgan pelota en mano en cualquier parte de la mesa. Potting la bola 8 limpiamente después de despejar su grupo gana; una olla temprana o de 8 bolas pierde inmediatamente."
+        },
+        {
+          "h": "Reglas de Snooker",
+          "p": "En el descanso y después de cualquier rasguño de bola de tae, colocar la bola de taco dentro del semicírculo D. Mientras que los rojos permanecen, alterna golpear y encender un rojo (1 pt) seguido de un color nominado (amarillo 2, verde 3, marrón 4, azul 5, rosa 6, negro 7). Los colores en la maceta se remanturan hasta que todos los rojos están despejados, entonces los colores deben ser en maceta para queden de amarillo a negro y se mantengan abajo."
+        },
+        {
+          "h": "Snooker Fouls y marco final",
+          "p": "Faltando todas las bolas, golpeando primero la bola equivocada, encerndo una pelota no, o encerando la bola de taco premios max(4, implicaba valor de bolas) de penalización a los puntos de penalización al rival, que juega a continuación. Cuando el negro final es en maceta o falta, la puntuación más alta gana; un empate repone al negro y el otro jugador dispara desde la D."
+        }
+      ]
+    },
+    "undercover": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Un partido de deducción de palabras de 4 a 10 jugadores. La mayoría de los jugadores son civiles con la misma palabra, 1 o 2 son encubiertos con una palabra cerrada, y con 6 o más jugadores un Blank opcional no tiene ninguna palabra y juega en el lado encubierto. Nadie conoce su propio papel mientras está vivo, excepto el Blank que no ve palabra."
+        },
+        {
+          "h": "Descripción",
+          "p": "Cada ronda, los jugadores vivos describen su palabra en orden de asiento a partir de un primer altavoz giratorio. En modo presencial hablas en voz alta y tocas Hecho; en modo chat de texto escribes una pista de hasta 30 caracteres sin usar tu propia palabra."
+        },
+        {
+          "h": "Votación y ruptura de lazos",
+          "p": "Después de que todos hablan, todos los jugadores vivos votan al mismo tiempo (se permite la abstención). El jugador con más votos queda eliminado y se revela su papel. En un empate, los jugadores empatados dan cada uno un discurso del PK y todos revocan entre ellos; un segundo empate significa que nadie está eliminado esa ronda."
+        },
+        {
+          "h": "Ganando",
+          "p": "Los civiles ganan cuando todos los Encubentes y los Blank son eliminados. El bando encubierto gana si 3 o menos jugadores siguen vivos con un encubierto o blanco todavía en el juego."
+        },
+        {
+          "h": "Ajustes y consejos",
+          "p": "El anfitrión puede elegir el modo de habla, el temporizador del habla (30, 45 o 60s), conteo encubierto (auto, 1 o 2), y modo Blank. Nivel de palabra (Mixed, Easy, Normal o Hard) controla lo cerca que están las dos palabras. Los bots son compatibles con dificultad ajustable: ver la siguiente sección para cómo juegan los bots."
+        },
+        {
+          "h": "Cómo juegan los Bots",
+          "p": "Un bot elige una línea de las descripciones preestableadas de su propia palabra en el banco de la palabra y nunca reacciona a lo que dijiste. Tampoco puede entender a la gente: en modo cara a cara no escucha nada un humano dice y juzga sólo de los otros bots discursos y votos, por lo que un humano no le da pistas; en modo chat de texto sólo cuenta cuántos caracteres o palabras comparte su texto con la palabra descripciones bancarias, por lo que las metáforas, el sarcasmo y la reformulación se pasan por encima de su cabeza. Fácil: establece una descripción específica a la vez y vota completamente al azar. Normal: vaga en la ronda 1, luego más específica, y vota para quien menos se solapa con sus propias descripciones de palabras. Duro: comienza vago y se vuelve más específico, compara discursos tanto con su propia palabra como con la palabra vecina, y si la mayoría de los discursos encaja con la otra palabra asume que es la encubierta, habla vagamente para mezclar y votar para quien quiera que parezca fuera de lugar."
+        }
+      ]
+    },
+    "paodekuai": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Run Fast es un juego de escalada para 2 a 3 jugadores. Todo el mundo recibe 16 cartas y el primer jugador en vaciar su mano gana la ronda. La baraja tiene 48 cartas: sin bromistas, no 2 de corazones, palos o diamantes, y sin as de espadas (el 2 de espadas se queda). Los rangos corren 3 .. . . . . . . . . . . . . . . . . . . . K A 2."
+        },
+        {
+          "h": "Quién lidera",
+          "p": "En la primera ronda el titular de los 3 de puntas de cabeza y la jugada de apertura debe incluirla (con 2 jugadores, si nadie la sostiene, el poseedor de la carta más baja conduce con esa carta). Después de eso el ganador de la ronda anterior lidera."
+        },
+        {
+          "h": "Patrones",
+          "p": "Individual; par; pares consecutivos (2 o más pares, como 3344); triple con dos (tres cartas más cualquiera; avión (2 o más triples consecutivos, cada uno con dos cartas); consecutivo (5 o más en una fila, el 2 no puede estar en una recta); bomba (cuatro de un tipo). En su última jugada un triple puede llevar una carta o ninguna, y un avión puede llevar menos cartas."
+        },
+        {
+          "h": "Jugando y siguiendo",
+          "p": "Juega a su vez. Para seguir debes jugar el mismo patrón con el mismo número de cartas y un rango más alto. Una bomba golpea a cualquier no bomba, y bombas se comparan por rango. Una última jugada corta puede seguir un juego completo de la misma forma. Cuando todos los demás pasan, el último jugador en jugar vuelve a liderar."
+        },
+        {
+          "h": "Debe estar de ritmo.",
+          "p": "Por defecto, no puede pasar cuando sostenga una jugada que venza a la mesa. Cuando el siguiente jugador tiene exactamente una carta que le queda, una sola que lideres o sigas con ella debe ser tu carta más alta. El anfitrión puede apagar el mosto en los ajustes de la habitación."
+        },
+        {
+          "h": "Adobo",
+          "p": "El primero en vaciar su mano gana la ronda. Cada otro jugador paga al ganador 1 punto por carta a la izquierda en la mano, duplicado si nunca jugaron una carta esa ronda. Cada bomba que juegas inmediatamente gana 10 puntos de cada otro jugador. Las puntuaciones suman las rondas (1, 3, 5 u 8 en los ajustes de la sala) y el total más alto gana el partido."
+        },
+        {
+          "h": "Temporizado y controles",
+          "p": "La habitación puede limitar cada turno a 15, 20 o 30 segundos, o no tener límite. En el tiempo de espera pasas automáticamente, o si no se permite pasar el juego legal más pequeño se hace. Toca cartas para seleccionarlas, presionar Hint para recorrer en bicicleta a través de jugadas legales, Jugar para jugar y Pasar para pasar."
+        }
+      ]
+    },
+    "quizrace": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Quick Quiz es una carrera de trivia simultánea de 4 opciones para 1 a 8 jugadores. Contesta cada pregunta antes de que se agote el cronómetro; después de la pregunta final, el jugador con la puntuación total más alta gana."
+        },
+        {
+          "h": "Corriente de preguntas",
+          "p": "Todo el mundo ve la misma pregunta y cuatro opciones a la vez. Cada jugador puede bloquear una respuesta por pregunta. Cuando todos los jugadores han respondido o el temporizador expira, una revelación de 3 segundos muestra la opción correcta, todas las opciones y puntos ganados antes de avanzar automáticamente."
+        },
+        {
+          "h": "Anotar y Streaks",
+          "p": "Una respuesta equivocada o fallida anónicia 0. Una respuesta correcta puntúa 500 x fracción de tiempo restante de 500, hasta 1000 puntos para una respuesta instantánea. A partir de su tercera respuesta correcta consecutiva, también gana un bono de rayas de 100 libras en cada respuesta correcta hasta que se pierda."
+        },
+        {
+          "h": "Puntos dobles",
+          "p": "Las últimas 3 preguntas de cada partido otorgan doble base y puntos de velocidad, dando a los jugadores una oportunidad de hacer una reapre de regreso."
+        },
+        {
+          "h": "Configuraciones de la habitación",
+          "p": "El anfitrión puede elegir el conteo de preguntas (10, 15 o 20), segundos por pregunta (10, 15 o 20), categoría trivia (Todo, General, Geografía, Ciencia, Historia, Naturaleza, Deportes, Cultura, Alimentación, Idiomas, Vida Divial, Cultura Chino, Anime y Cine o Matemática Mental), nivel de preguntas (Mixed, Easy, Normal o Hard; cada pregunta está calificada, y un nivel sólo se acerca preguntas de esa calificación) y dificultad de bot. Los bots más fuertes responden correctamente más a menudo, responden más rápido cuando conocen la respuesta, y lidian con preguntas difíciles mucho mejor que los bots débiles."
+        }
+      ]
+    },
+    "blackjack": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Blackjack es un juego de cartas de casino para 1 a 6 jugadores contra el distribuidor de la casa. Todo el mundo empieza con 1000 fichas. Después del número elegido de rondas (5, 10 o 15), el jugador con más fichas gana, o el último jugador con fichas gana temprano si todos los demás se rompen."
+        },
+        {
+          "h": "Valores de la tarjeta",
+          "p": "Las cartas 2 a 10 cuentan a valor facial, J/Q/K count 10 y Acces cuentan 1 u 11. Una mano con un As contada como 11 es una mano suave (mostrada como 7/17). Un Ace más una carta de 10 puntos en el acuerdo inicial de dos cartas es un Blackjack natural."
+        },
+        {
+          "h": "Apuestas y lidiar",
+          "p": "Cada ronda comienza con una fase de apuesta simultánea de 20 segundos: elige 10, 25, 50, 100, 200 o All-in (el tiempo de espera apuesta 10 automáticamente). Cada jugador activo recibe dos cartas boca arriba, y el distribuidor recibe una tarjeta de salida y una tarjeta de hoyo boca abajo. Si el distribuidor up-card es un Ace o 10-valor y el distribuidor tiene un Blackjack natural, la tarjeta del agujero se revela y la ronda se asienta inmediatamente."
+        },
+        {
+          "h": "Accións para jugadores",
+          "p": "Los jugadores actúan en orden de asiento: Golpea para dibujar una carta (pasando más de 21 bustos y termina tu turno), Mantente para mantener tu total, o Doble en tus dos primeras cartas (si tienes suficientes fichas) para doblar tu apuesta, dibuja exactamente una carta y ponte de pie. No hay división, seguro o rendición."
+        },
+        {
+          "h": "Diseños y pagos",
+          "p": "Una vez que todos los jugadores terminan, el distribuidor revela la carta del hoyo, dibuja hasta alcanzar al menos 17, y se para enfriar 17. Natural Blackjack paga 3:2 redondeado (o empuja contra un distribuidor Blackjack). Ganar las manos pay 1:1, lazos empujar y devolver su apuesta, y las manos rotas pierden inmediatamente. El zapato de varias cubiertas (1, 2 o 4 cubiertas) se reorganiza cuando menos del 25% de sus cartas permanecen."
+        }
+      ]
+    },
+    "liarsdice": {
+      "sections": [
+        {
+          "h": "Objetivo",
+          "p": "Mens Liars Dice soporta de 2 a 6 jugadores. Todo el mundo rueda escondidas al principio de cada ronda y sólo ve su propio rollo. Tome turnos para elevar la oferta de la mesa sobre cuántos dados de una cara existe en todos los jugadores, o desafiar la última oferta. Pierde todos tus dados y estás fuera; el último jugador con dados gana."
+        },
+        {
+          "h": "Orden de licitación",
+          "p": "La fuerza en la cara corre 2 .. . . . . . . . . . . . . . . . . . . . . . . . . A su vez, aumentar la cantidad (con cualquier cara) o mantener la cantidad y elegir una cara de mayor rango."
+        },
+        {
+          "h": "Regla salvaje",
+          "p": "Cuando Ones Wild está habilitado, 1s cuenta como cualquier oferta se enfrenta durante un desafío. Sin embargo, si algún jugador puja enfrentar 1 durante una ronda, 1s deja de ser salvaje por el resto de esa ronda."
+        },
+        {
+          "h": "Desafiar y revelar",
+          "p": "Si duda de la oferta actual, presie el Desafío para revelar cada muerte en la mesa. Si el conteo de coincidencias cumple o excede la cantidad de la oferta, el retador pierde una mueren; de lo contrario, el postor pierde una muere. El perdedor comienza la siguiente ronda, o el siguiente jugador activo en el sentido de las agujas del reloj si es eliminado."
+        },
+        {
+          "h": "Configuraciones de la habitación",
+          "p": "El host puede configurar dados de partida (3, 4 o 5), Unos comodín encendido o apagado, acceda el temporizador (sin límite, 15, 20 o 30 segundos) y la dificultad de bobo. Después de un desafío, la pantalla de revelación dura 5 segundos o hasta que cualquier jugador toca Continuar."
+        }
+      ]
+    },
+    "guandan": {
+      "sections": [
+        {
+          "h": "Equipos y objetivos",
+          "p": "Guandan es un juego de escalada de pareja de 4 jugadores 2v2 donde los asientos opuestos son compañeros de equipo. Dos barajas más cuatro gidistas (108 cartas en total) se reparten uniformemente (27 cada uno). Una ronda termina en cuanto ambos jugadores de un equipo terminan sus manos."
+        },
+        {
+          "h": "Tarjetas de nivel y corazones salvajes",
+          "p": "Ambos equipos comienzan en el nivel 2, y cada ronda utiliza el nivel de ganadores de la ronda anterior. En solteros, pares, triples, casas llenas y bombas, cartas de nivel se ubican por encima de A y por debajo de pequeño Joker; en secuencias se sientan en su rango natural. Las dos cartas de corazón del rango de nivel actual son salvajes y pueden representar cualquier carta excepto un bromista."
+        },
+        {
+          "h": "Patrones y bombas",
+          "p": "No-bombas: single, par, triple, casa completa (triple par, clasificado por triple), consecutivo (5 consecutivos, A2345 más bajo a 10JQKA más alto), 3 pares consecutivos (incluyendo AA2233 y QQKKAA), y 2 triples consecutivos (incluyendo AAA222 y KKKAAA). Orden de bomba: 4 de la clase 5 de la naturaleza, ruborizado en forma (5 adecuado en secuencia) 6 . 7 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ."
+        },
+        {
+          "h": "Herediano jugando y socio",
+          "p": "Siga con el mismo patrón, el mismo conteo de tarjetas y rango superior, o golpee cualquier bomba sin bomba con una bomba. Si un jugador juega sus últimas cartas y cada jugador activo restante pasa, su compañero hereda el liderado."
+        },
+        {
+          "h": "Nivelando y ganando",
+          "p": "El equipo con el primer finalista gana la ronda y avanza: niveles de 3o si el socio es el segundo, 2 si tercero, 1 si 4o (2 a 10, J, Q, K, A). En el modo Pass A, ganar una ronda en el nivel A con su pareja 2 o 3o (2 o 3o) gana el partido; 1 se queda en A. En el modo de 4 rondas u 8 asaltos, el nivel más alto al final gana."
+        },
+        {
+          "h": "Homenaje y resistencia",
+          "p": "Desde la ronda 2: en sencillo (4o solo en equipo perdedor), el cuarto da su tarjeta más alta a 1a; en doble down (el equipo perdido se llevó 3o y 4o), tanto la paga como la carta más alta va a la 1a (la tercera: 3a paga 1a). Si el bando rindente tiene a ambos grandes bromistas entre ellos, se resiste el homenaje y 1a ventaja. Cada receptor devuelve una tarjeta del rango 10 o inferior, y el pagador a 1er lidera."
+        },
+        {
+          "h": "Configuraciones de la habitación",
+          "p": "El anfitrión puede elegir la longitud de partido (Pass A, 4 rondas, u 8 rondas), girar el temporizador (ilimitado, 20 o 30 segundos) y la dificultad de boste."
+        }
+      ]
+    }
+  };
+
   function getTutorials() {
+    if (window.__ACTIVE_LANG === 'es') return TUTORIALS_ES;
     return (window.__ACTIVE_LANG === 'en' && window.__LANG && window.__LANG.en) ? TUTORIALS_EN : TUTORIALS_ZH;
   }
 

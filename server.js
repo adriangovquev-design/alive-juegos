@@ -15,6 +15,7 @@ const startupLogPath = path.join(__dirname, 'android-startup.log');
 const SERVER_LANGS = {
   zh: require('./lang/server-zh'),
   en: require('./lang/server-en'),
+  es: require('./lang/server-es'),
 };
 function serverT(room, key) {
   const lang = (room && room._lang) || 'zh';
@@ -154,7 +155,10 @@ app.get('/qr', async (req, res) => {
 
 // Lightweight room existence check (used by lobby to verify resume banner)
 app.get('/api/room-exists/:roomId', (req, res) => {
+  const ip = ipDe(req);
+  if (bloqueado(ip)) return res.status(429).json({ exists: false, error: 'too_many_attempts' });
   const room = rooms.get(req.params.roomId);
+  if (!room) apuntarFallo(ip);
   res.json({ exists: !!room });
 });
 
@@ -372,13 +376,46 @@ wss.on('close', () => clearInterval(wssHeartbeat));
 // ---- Room & Game Management ----
 const rooms = new Map();
 
-// Short memorable room IDs: 3-4 char alphanumeric, easy to type & share
+// A'LIVE (privacidad): códigos de 6 caracteres con generador criptográfico (32^6 ≈ mil millones de combinaciones),
+// en vez de 3-4 al azar fácil de adivinar.
 function generateRoomId(minLen) {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const len = Math.max(6, minLen || 6);
+  const bytes = crypto.randomBytes(len);
   let id = '';
-  const len = minLen || (Math.random() < 0.5 ? 3 : 4);
-  for (let i = 0; i < len; i++) id += chars[Math.floor(Math.random() * chars.length)];
+  for (let i = 0; i < len; i++) id += chars[bytes[i] % chars.length];
   return id;
+}
+
+// A'LIVE (privacidad): límite de intentos fallidos de entrar en una sala (adivinar códigos).
+// IP: por defecto la del socket. Detrás de un proxy conocido (Render) poner PROXIES_DE_CONFIANZA=1: se toma la entrada
+// de X-Forwarded-For que añadió ESE proxy (la de más a la derecha), no la que mande el cliente.
+// Además hay un tope GLOBAL de fallos por ventana: si se supera, nadie puede entrar con código hasta que pase.
+const FALLOS_MAX = 10, FALLOS_VENTANA = 10 * 60 * 1000, FALLOS_GLOBAL_MAX = 300, IPS_MAX = 20000;
+const fallosPorIp = new Map(); let global = { n: 0, t: Date.now() };
+const saltosProxy = () => { const n = parseInt(process.env.PROXIES_DE_CONFIANZA || '0', 10); return Number.isInteger(n) && n > 0 ? n : 0; };
+function ipDe(req) {
+  const directa = String((req && req.socket && req.socket.remoteAddress) || '?');
+  const n = saltosProxy(); if (!n) return directa;
+  const xf = req && req.headers && req.headers['x-forwarded-for'];
+  const cadena = String(xf || '').split(',').map(s => s.trim()).filter(Boolean);
+  return cadena.length >= n ? cadena[cadena.length - n] : directa;
+}
+function globalVivo() { if (Date.now() - global.t > FALLOS_VENTANA) global = { n: 0, t: Date.now() }; return global; }
+function bloqueado(ip) {
+  if (globalVivo().n >= FALLOS_GLOBAL_MAX) return true;
+  const f = fallosPorIp.get(ip); if (!f) return false;
+  if (Date.now() - f.t > FALLOS_VENTANA) { fallosPorIp.delete(ip); return false; }
+  return f.n >= FALLOS_MAX;
+}
+function apuntarFallo(ip) {
+  globalVivo().n++;
+  const f = fallosPorIp.get(ip);
+  if (!f || Date.now() - f.t > FALLOS_VENTANA) { fallosPorIp.delete(ip); fallosPorIp.set(ip, { n: 1, t: Date.now() }); } else f.n++;
+  if (fallosPorIp.size > IPS_MAX) { // nunca se borra todo: primero caducados, luego los más viejos que NO están bloqueados
+    for (const [k, v] of fallosPorIp) if (Date.now() - v.t > FALLOS_VENTANA) fallosPorIp.delete(k);
+    for (const [k, v] of fallosPorIp) { if (fallosPorIp.size <= IPS_MAX * 0.9) break; if (v.n < FALLOS_MAX) fallosPorIp.delete(k); }
+  }
 }
 
 function createRoom(ws, gameType, lang) {
@@ -410,8 +447,8 @@ function createRoom(ws, gameType, lang) {
     // Lobby phase system
     phase: 'lobby',            // 'lobby' | 'ready' | 'playing'
     readyPlayers: new Set(),   // Set of player indices that are ready
-    options: {},               // Game-specific options (e.g. requireBreak)
-    isPrivate: false,
+    options: gameMod.defaultOptions ? { ...gameMod.defaultOptions } : {}, // Game-specific options (e.g. requireBreak); A'LIVE: valores por defecto del juego
+    isPrivate: true, // A'LIVE: toda sala nace privada (no sale en /api/rooms); el anfitrión puede hacerla pública
     createdAt: Date.now(),
   };
   room.players.set(ws, { name: 'Player 1', index: 0, avatar: '😊', resumeToken: crypto.randomUUID(), disconnectedAt: null });
@@ -1145,7 +1182,8 @@ function expireSeat(room, roomId, ws, info) {
 
 // ---- WebSocket Handler ----
 
-wss.on('connection', (ws) => {
+wss.on('connection', (ws, req) => {
+  ws._ip = ipDe(req);
   ws._isAlive = true;
   ws.on('pong', () => { ws._isAlive = true; });
   ws.on('error', () => {});
@@ -1312,8 +1350,13 @@ wss.on('connection', (ws) => {
     // --- join_room ---
     if (type === 'join_room') {
       const { roomId, resumeToken, lang } = data || {};
+      if (bloqueado(ws._ip)) {
+        ws.send(JSON.stringify({ type: 'error', code: 'TOO_MANY_ATTEMPTS', message: 'Demasiados intentos con códigos que no existen. Espera unos minutos.' }));
+        return;
+      }
       const room = typeof roomId === 'string' ? rooms.get(roomId) : null;
       if (!room) {
+        apuntarFallo(ws._ip);
         ws.send(JSON.stringify({ type: 'error', code: 'ROOM_NOT_FOUND', message: serverT(currentRoom, 'room_not_found') }));
         return;
       }

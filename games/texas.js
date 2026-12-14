@@ -7,6 +7,8 @@ const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 
 exports.name = 'texas';
 exports.maxPlayers = 8;
+// A'LIVE: la sala nace con esta marca para que la app sepa que este servidor tiene el modo torneo.
+exports.defaultOptions = { torneo: 1 };
 
 function rankVal(rank) {
   return RANKS.indexOf(rank);
@@ -171,6 +173,23 @@ function compareHands(a, b) {
 const BIG_BLIND = 20;
 const SMALL_BLIND = 10;
 
+// A'LIVE: modo torneo opcional (opciones de la sala, las pone el anfitrión antes de empezar):
+//   stack = fichas iniciales (100..1000000, por defecto 1000); bb = ciega grande inicial (2..100000, por defecto 20);
+//   subida = cada cuántas manos sube el nivel (0 = nunca); ante = true → ante de la ciega grande (BB ante = 1 BB).
+// Sin opciones se juega exactamente como antes (1000 fichas, 10/20, sin subidas ni ante).
+const NIVELES = [1, 1.5, 2, 3, 4, 6, 8, 10, 15, 20, 30, 40, 60, 80, 100, 150, 200, 300, 400, 600, 800, 1000];
+function entero(v, min, max, def) { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= min && n <= max ? n : def; }
+function opcionesTorneo(state) {
+  const o = state._options || {};
+  return { stack: entero(o.stack, 100, 1000000, 1000), bb: entero(o.bb, 2, 100000, BIG_BLIND), subida: entero(o.subida, 0, 100, 0), ante: o.ante === true || o.ante === 'true' };
+}
+function ciegasDe(state) {
+  const o = opcionesTorneo(state);
+  const nivel = o.subida ? Math.min(NIVELES.length - 1, Math.floor(((state.handNumber || 1) - 1) / o.subida)) : 0;
+  const bb = Math.max(2, Math.round(o.bb * NIVELES[nivel] / 2) * 2);
+  return { sb: bb / 2, bb, ante: o.ante ? bb : 0, nivel: nivel + 1, manosParaSubir: o.subida ? o.subida - (((state.handNumber || 1) - 1) % o.subida) : 0 };
+}
+
 // state.pot holds every chip committed this hand, including the current street's bets
 function canAct(state, i) {
   return !state.folded[i] && !state.allIn[i] && state.chips[i] > 0;
@@ -215,8 +234,13 @@ function showdown(state) {
   }
   // Chips a folded player put in above every live player's total (cannot normally happen) stay in the last pot
   const paid = pots.reduce((a, p) => a + p.amount, 0);
+  const muerto = state.muerto || 0; // ante: va al bote principal
   if (pots.length === 0) pots.push({ amount: state.pot, players: alive });
-  else if (paid < state.pot) pots[pots.length - 1].amount += state.pot - paid;
+  else {
+    pots[0].amount += Math.min(muerto, Math.max(0, state.pot - paid));
+    const resto = state.pot - paid - Math.min(muerto, Math.max(0, state.pot - paid));
+    if (resto > 0) pots[pots.length - 1].amount += resto;
+  }
 
   const winnersAll = new Set();
   for (const pot of pots) {
@@ -282,7 +306,7 @@ function advancePhase(state) {
     state.acted = state.bets.map(() => false);
     state.raiseClosed = state.bets.map(() => false);
     state.currentBet = 0;
-    state.lastRaise = BIG_BLIND;
+    state.lastRaise = state.bbAmt || BIG_BLIND;
     state.currentPlayer = nextActivePlayerAfterDealer(state);
     // Fewer than two players can still bet: deal the next street straight away
     if (able.length > 1) return;
@@ -372,7 +396,7 @@ exports.carryOver = function(prev, next, playerCount, seats) {
 };
 
 exports.initGame = function(state, playerCount) {
-  const startingChips = 1000;
+  const startingChips = opcionesTorneo(state).stack;
   const deck = createDeck();
   shuffle(deck);
 
@@ -397,7 +421,10 @@ exports.initGame = function(state, playerCount) {
   state.acted = new Array(playerCount).fill(false);
   state.raiseClosed = new Array(playerCount).fill(false);
   state.currentBet = 0;
-  state.lastRaise = BIG_BLIND;
+  state.muerto = 0;
+  const cg = ciegasDe(state);
+  state.sbAmt = cg.sb; state.bbAmt = cg.bb; state.anteAmt = cg.ante; state.nivel = cg.nivel; state.manosParaSubir = cg.manosParaSubir;
+  state.lastRaise = cg.bb;
   state.winner = null;
   state.showdownWinner = null;
   state.showdownWinners = [];
@@ -431,9 +458,15 @@ exports.initGame = function(state, playerCount) {
   const bbIndex = after(sbIndex);
   state.smallBlind = sbIndex;
   state.bigBlind = bbIndex;
-  commit(state, sbIndex, SMALL_BLIND);
-  commit(state, bbIndex, BIG_BLIND);
-  state.currentBet = BIG_BLIND;
+  // BB ante: la ciega grande pone el ante (muerto) antes de su ciega; va al bote pero no cuenta como apuesta de la calle.
+  if (state.anteAmt > 0) {
+    const pagaAnte = Math.min(state.anteAmt, state.chips[bbIndex]);
+    state.chips[bbIndex] -= pagaAnte; state.pot += pagaAnte; state.muerto = pagaAnte; // dinero muerto: no da derecho a botes laterales
+    if (state.chips[bbIndex] === 0) state.allIn[bbIndex] = true;
+  }
+  commit(state, sbIndex, state.sbAmt);
+  commit(state, bbIndex, state.bbAmt);
+  state.currentBet = state.bbAmt;
 
   // First to act preflop: left of the big blind (heads-up that is the dealer / small blind)
   const n = playerCount;
@@ -571,6 +604,7 @@ exports.playerView = function(state, playerIndex) {
     bets: state.bets ? state.bets.slice() : [],
     currentBet: state.currentBet,
     lastRaise: state.lastRaise,
+    sbAmt: state.sbAmt || SMALL_BLIND, bbAmt: state.bbAmt || BIG_BLIND, anteAmt: state.anteAmt || 0, nivel: state.nivel || 1, manosParaSubir: state.manosParaSubir || 0,
     raiseClosed: !!(state.raiseClosed && state.raiseClosed[playerIndex]),
     dealer: state.dealer,
     currentPlayer: state.currentPlayer,

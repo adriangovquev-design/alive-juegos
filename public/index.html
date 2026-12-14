@@ -31,7 +31,7 @@
             <svg class="lb-ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
             <svg class="lb-ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
           </button>
-          <button type="button" class="lb-icon-btn lang-switch" id="langSwitchBtn" aria-label="切换语言" onclick="var l=window.__ACTIVE_LANG==='zh'?'en':'zh';window._switchLang(l)">中/EN</button>
+          <button type="button" class="lb-icon-btn lang-switch" id="langSwitchBtn" aria-label="切换语言" onclick="var l=['zh','en','es'];window._switchLang(l[(l.indexOf(window.__ACTIVE_LANG)+1)%l.length])">中/EN/ES</button>
         </div>
       </div>
     </div>
@@ -65,7 +65,7 @@
 
     <section class="lb-join-section" id="joinPanel">
       <div class="lb-join-row">
-        <input class="lb-input" id="roomCodeInput" type="text" maxlength="4" placeholder="输入房间号" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+        <input class="lb-input" id="roomCodeInput" type="text" maxlength="8" placeholder="输入房间号" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
         <button type="button" class="lb-join-btn" id="joinBtn">加入</button>
       </div>
       <div class="lan-rooms-panel" id="lanRoomsPanel" style="display:none">
@@ -115,8 +115,10 @@
 <script src="/js/haptics.js"></script>
 <script src="/js/lang/zh.js"></script>
 <script src="/js/lang/en.js"></script>
+  <script src="/js/lang/es.js"></script>
 <script src="/js/lang/catalog-zh.js"></script>
 <script src="/js/lang/catalog-en.js"></script>
+  <script src="/js/lang/catalog-es.js"></script>
 <script src="/js/game-catalog.js"></script>
 <script>
 const NEW_GAMES = ['guandan', 'pool', 'liarsdice', 'blackjack'];
