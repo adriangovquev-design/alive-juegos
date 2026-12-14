@@ -1166,14 +1166,19 @@ function compactSeats(room) {
 const usadosCash = new Set(); // reservadas en este proceso (evita usar la misma entrada dos veces mientras se espera)
 const ticketLibre = id => !!(globalThis.aliveTicket && globalThis.aliveTicket.lista()) && !usadosCash.has(id) && globalThis.aliveTicket.abierto(id);
 // → {ok:true} o {ok:false, message}. Reserva local + marca durable; si la cartera no lo guarda, se libera (salvo «ya usada»).
-async function ocuparTicket(id) {
+// Tres salidas: hecho; NO hecho (503 limpio: se libera la entrada); INCIERTO (la cartera no sabe si quedó guardado, o la
+// llamada falló sin respuesta): la entrada queda reservada y sin usar, no se dice «no se ha hecho nada» y no se repite;
+// la cartera se cierra y el administrador lo reconcilia (tras reiniciar, la cartera dice la verdad: sentado o no).
+async function ocuparTicket(id, principal) {
   if (!ticketLibre(id)) return { ok: false, message: 'La entrada no es válida o ya se ha usado' };
   usadosCash.add(id);
-  let r; try { r = await globalThis.aliveTicket.marcar(id); } catch (e) { r = { status: 503, d: { error: e && e.message } }; }
+  let r; try { r = await globalThis.aliveTicket.marcar(id, principal); } catch (e) { r = { status: 503, d: { error: e && e.message, incierto: true } }; }
   if (r.status === 200) return { ok: true };
-  if (r.status !== 409) usadosCash.delete(id);
   console.error('[cash] marcar entrada', id, r.status, r.d);
-  return { ok: false, message: r.status === 409 ? 'Esa entrada ya se ha usado' : 'La cartera no ha podido guardar la entrada: no se ha hecho nada. Prueba en un momento.' };
+  if (r.status === 409) return { ok: false, message: (r.d && r.d.error) || 'Esa entrada ya se ha usado' };
+  if (r.d && r.d.incierto) return { ok: false, incierto: true, message: 'No se sabe si tu entrada quedó guardada: la cartera se ha cerrado por seguridad. No la uses de nuevo; avisa al administrador (lo revisa y te la devuelve si no se usó).' };
+  usadosCash.delete(id);
+  return { ok: false, message: 'La cartera no ha podido guardar la entrada: no se ha hecho nada. Prueba en un momento.' };
 }
 // Devolver una entrada ya marcada que no llegó a usarse (asiento perdido mientras se esperaba a la cartera).
 const devolverTicket = t => cobrarCash(t.id, t.importe, 'devolución: no se pudo sentar');
@@ -1196,6 +1201,7 @@ const mismoNivel = (a, b) => a && b && a.sb === b.sb && a.bb === b.bb && a.strad
 // Si el proceso se reinicia con cobros pendientes, la entrada sigue abierta en la cartera con su última cifra conocida y el
 // administrador la ve como «mesa perdida» (apagado ordenado: ver aliveApagarMesas).
 const cobrosPendientes = new Map(); // ticket → {importe, intentos, desde, p}
+const cobrosRechazados = new Map(); // ticket → {importe, status, error, en}
 async function unCobro(ticketId, importe, por) {
   const base = String(process.env.ALIVE_URL || '').replace(/\/$/, '');
   if (!base) {
@@ -1212,7 +1218,12 @@ function cobrarCash(ticketId, importe, por) {
     for (;;) {
       let r; try { r = await unCobro(ticketId, importe, por); } catch (e) { r = { status: 503, d: { error: e && e.message } }; }
       if (r.status < 300) { cobrosPendientes.delete(ticketId); return { ok: true, d: r.d }; }
-      if (r.status < 500 && r.status !== 429) { cobrosPendientes.delete(ticketId); console.error('[cash] cobro rechazado', ticketId, importe, r.status, r.d); return { ok: false, status: r.status, d: r.d }; }
+      if (r.status < 500 && r.status !== 429) { // rechazo definitivo: queda VISIBLE (memoria + alerta durable en la cartera) hasta que el administrador lo resuelva
+        cobrosPendientes.delete(ticketId); console.error('[cash] cobro rechazado', ticketId, importe, r.status, r.d);
+        cobrosRechazados.set(ticketId, { importe, status: r.status, error: r.d && r.d.error, en: Date.now() });
+        if (r.status !== 409 && globalThis.aliveTicket && globalThis.aliveTicket.alerta) globalThis.aliveTicket.alerta({ tipo: 'cobro_rechazado', ticket: ticketId, importe, detalle: 'HTTP ' + r.status + ': ' + ((r.d && r.d.error) || '') }).catch(() => {}); // el 409 ya deja su alerta en la cartera
+        return { ok: false, status: r.status, d: r.d };
+      }
       c.intentos++; if (c.intentos === 5) console.error('[cash] cobro sin guardar, se sigue reintentando:', ticketId, importe, r.d && r.d.error);
       await new Promise(res => setTimeout(res, 1000 * Math.min(2 ** c.intentos, 300)));
     }
@@ -1220,7 +1231,8 @@ function cobrarCash(ticketId, importe, por) {
   cobrosPendientes.set(ticketId, c);
   return c.p;
 }
-globalThis.aliveCobrosPendientes = () => [...cobrosPendientes].map(([ticket, c]) => ({ ticket, importe: c.importe, intentos: c.intentos, desde: c.desde }));
+globalThis.aliveCobrosPendientes = () => [...[...cobrosPendientes].map(([ticket, c]) => ({ ticket, importe: c.importe, intentos: c.intentos, desde: c.desde, estado: 'pendiente' })),
+  ...[...cobrosRechazados].map(([ticket, c]) => ({ ticket, ...c, estado: 'rechazado' }))];
 // Fichas actuales de un jugador en una mesa de dinero (las del estado si está en la mano).
 function fichasCash(room, info) {
   const s = room.state;
@@ -1250,12 +1262,17 @@ globalThis.aliveApagarMesas = () => {
   }
   return Promise.all(ps);
 };
-// Última cifra conocida de cada entrada sentada (como mucho una vez por minuto y mesa; si falla no pasa nada).
+// Fichas exactas de cada entrada sentada al acabar CADA mano (punto de control durable). Con esto y las recompras
+// (que se suman en la cartera al marcarlas), tras una caída la cartera conoce la cifra exacta fuera de mano. Si un punto de
+// control falla, se apunta una alerta: para esa mesa la cifra guardada puede ser de una mano anterior.
 function apuntarEstadoCash(room) {
   if (!room.cash || !globalThis.aliveTicket || !globalThis.aliveTicket.estado) return;
-  const ahora = Date.now(); if (room._cashApunte && ahora - room._cashApunte < 60000) return; room._cashApunte = ahora;
   const f = {}; for (const info of room.players.values()) if (info.cash && !info.cash.cobrado) f[info.cash.ticket] = info.cash.fichas;
-  if (Object.keys(f).length) globalThis.aliveTicket.estado(f).catch(() => {});
+  if (!Object.keys(f).length) return;
+  globalThis.aliveTicket.estado(f).then(r => { if (r.status !== 200) throw new Error('HTTP ' + r.status); }).catch(e => {
+    console.error('[cash] punto de control no guardado', e.message);
+    if (globalThis.aliveTicket.alerta) globalThis.aliveTicket.alerta({ tipo: 'punto_control', detalle: 'cifras de mesa no guardadas tras una mano: ' + Object.keys(f).join(',') }).catch(() => {});
+  });
 }
 // Antes de compactar asientos: guarda las fichas de cada uno según la mano que acaba de terminar.
 function sincronizarCash(room) {
@@ -1907,7 +1924,7 @@ wss.on('connection', (ws, req) => {
       if (!t || !ticketLibre(t.id) || !mismoNivel(t.nivel, currentRoom.cash) || t.u !== info.cash.u) { ws.send(JSON.stringify({ type: 'error', code: 'CASH_TICKET', message: 'Recompra no válida' })); return; }
       if (ws._cashEsperando) return; ws._cashEsperando = true;
       const sala = currentRoom;
-      ocuparTicket(t.id).then(oc => { // fichas solo con la entrada confirmada; si ya no está sentado, se devuelve
+      ocuparTicket(t.id, info.cash.ticket).then(oc => { // fichas solo con la entrada confirmada (sumada a la principal); si ya no está sentado, se devuelve
         ws._cashEsperando = false;
         if (!oc.ok) { if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'error', code: 'CASH_TICKET', message: oc.message })); return; }
         if (sala.players.get(ws) !== info || info.cash.cobrado) { devolverTicket(t); return; }

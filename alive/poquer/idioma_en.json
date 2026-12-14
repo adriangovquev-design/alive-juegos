@@ -1341,5 +1341,11 @@
 "El servidor se reinicia: te levantamos con": "The server is restarting: you leave the table with",
 "(tu cartera lo confirma en un momento)": "(your wallet will confirm it in a moment)",
 "La cartera no ha aceptado el cobro: avisa al administrador": "The wallet did not accept the payout: tell the administrator",
-"Cobrando": "Collecting"
+"Cobrando": "Collecting",
+"Cerrar con la última cifra": "Close with the last figure",
+"última cifra guardada": "last saved figure",
+"mesa perdida": "lost table",
+"Cobro rechazado": "Payout rejected",
+"Cobro pendiente": "Payout pending",
+"No se sabe si tu entrada quedó guardada: la cartera se ha cerrado por seguridad. No la uses de nuevo; avisa al administrador (lo revisa y te la devuelve si no se usó).": "We can't tell whether your entry was saved: the wallet has closed for safety. Don't use it again; tell the administrator (they will check it and refund it if it wasn't used)."
 }

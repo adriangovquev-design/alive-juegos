@@ -1,10 +1,7 @@
 // A'LIVE · Guardado durable en variables del propio servicio de Render (sin cuentas ni servicios nuevos).
 // Revisión ChatGPT 14-dic 14:44 (P2), sobre la de 13:58:
-// - Un solo escritor DEMOSTRADO con un permiso (variable ALIVE_DUENO): quien escribe lo tiene, lo renueva cada 20 s y
-//   caduca a los 60 s. Un proceso nuevo (despliegue) espera a que el anterior lo suelte (al apagarse) o caduque, lo toma,
-//   espera MARGEN (> lo que dura una petición) y comprueba que sigue siendo suyo antes de leer nada. Cada guardado
-//   comprueba antes del índice que el permiso es suyo y le quedan > 20 s. Render no ofrece escritura condicional (CAS):
-//   la exclusión se apoya en el permiso y en que los relojes de Render no se desvían decenas de segundos.
+// - Un solo escritor por relevo SIN solapamiento (revisión 17:18): solo escribe la instancia que Render lista como ÚNICA
+//   del servicio, tras un silencio de 30 s; ver crearUnico.
 // - PUT: solo cuenta como hecho con respuesta 2xx que devuelve el mismo valor; un 404 en PUT es un fallo, no «ausente».
 // - Si se pierde la respuesta del PUT del índice: se relee y se reconcilia (generación + suma + id de operación).
 //   Si el índice es el nuevo → hecho; si es el anterior → no hecho; cualquier otra cosa o sin poder leer → INCIERTO
@@ -21,7 +18,7 @@ const TROZO = 90000;
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 // Tiempos (ms). Las pruebas los acortan; MARGEN y RESERVA deben ser mayores que lo que dura una petición.
-const T = { vida: 60000, renovar: 20000, margen: 20000, reserva: 20000, esperaMax: 150000, peticion: 15000, sondeo: 3000, reintento: 800 };
+const T = { silencio: 30000, esperaMax: 300000, peticion: 15000, sondeo: 3000, reintento: 800 };
 
 function clienteRender() {
   const base = `https://api.render.com/v1/services/${process.env.CARTERA_RENDER_SERVICIO}/env-vars/`;
@@ -50,59 +47,51 @@ function clienteRender() {
     }
     throw ultimo || new Error('Render sin respuesta');
   }
-  return { pedir };
+  // Instancias vivas del servicio (ids). Lanza si Render no responde bien: entonces no se habilita nada.
+  async function instancias() {
+    const r = await fetch(`https://api.render.com/v1/services/${process.env.CARTERA_RENDER_SERVICIO}/instances`, { headers: cab, signal: AbortSignal.timeout(T.peticion) });
+    if (!r.ok) throw new Error('instances HTTP ' + r.status);
+    const j = await r.json(); if (!Array.isArray(j)) throw new Error('instances: respuesta inesperada');
+    return j.map(x => (x && (x.id || (x.instance && x.instance.id))) || null).filter(Boolean);
+  }
+  return { pedir, instancias };
 }
 
-// ---------- Permiso de escritor único (uno por proceso, compartido por la cartera y el registro) ----------
-let duenoGlobal = null;
-function crearDueno(cli, nombre = 'ALIVE_DUENO') {
-  const id = crypto.randomUUID();
-  let hasta = 0, perdido = null, temporizador = null, soltado = false, tomado = null;
-  const leerD = async () => { const v = await cli.pedir(nombre); try { return v ? JSON.parse(v) : null; } catch { return null; } };
-  async function renovar() {
-    if (soltado || perdido) return;
-    if (Date.now() > hasta) { perdido = 'el permiso caducó sin renovar (otro proceso puede tenerlo)'; console.error('[dueno]', perdido); return; } // nunca se «resucita» un permiso caducado
-    try {
-      const d = await leerD();
-      if (!d || d.id !== id) { perdido = 'otro proceso tiene el permiso de escritura'; console.error('[dueno]', perdido); return; }
-      const nuevo = { id, hasta: Date.now() + T.vida, en: Date.now() };
-      await cli.pedir(nombre, 'PUT', JSON.stringify(nuevo)); hasta = nuevo.hasta;
-    } catch (e) { console.error('[dueno] no se pudo renovar:', e.message); } // si sigue fallando, caduca solo y se dejan de admitir escrituras
-  }
+// ---------- Escritor único: relevo SIN solapamiento entre instancias de Render (revisión ChatGPT 17:18) ----------
+// Render no ofrece escritura condicional, así que no se usa un permiso en una variable. La garantía es operativa:
+// una instancia solo habilita escrituras cuando la API de Render dice que es la ÚNICA instancia del servicio
+// (GET /services/{id}/instances), y después espera T.silencio (más que la vida de cualquier petición de una instancia
+// anterior) y vuelve a comprobar que sigue sola. Hasta entonces la cartera y el registro están cerrados (503).
+// Una instancia que ya escribe sigue haciéndolo hasta apagarse: las nuevas esperan a que desaparezca (en un despliegue,
+// Render apaga la vieja con SIGTERM; la vieja liquida y vacía su cola y sale). Sin RENDER_INSTANCE_ID → no escribe.
+// Además, la valla del índice (generación + id de operación) detecta cualquier escritura ajena y cierra.
+function crearUnico(cli, instancia = process.env.RENDER_INSTANCE_ID) {
+  let listo = false, soltado = false, tomado = null;
+  const sola = async () => { const l = await cli.instancias(); return l.length === 1 && l[0] === instancia; };
   async function tomarYa() {
+    if (!instancia) throw new Error('falta RENDER_INSTANCE_ID: no se puede demostrar que esta instancia es la única (no se escribe)');
     const inicio = Date.now();
     for (;;) {
-      const d = await leerD();
-      const libre = !d || d.id === id || d.liberado || Date.now() > (d.hasta || 0) + T.margen;
-      if (libre) {
-        const nuevo = { id, hasta: Date.now() + T.vida, en: Date.now() };
-        await cli.pedir(nombre, 'PUT', JSON.stringify(nuevo));
-        await espera(T.margen); // cualquier otro que leyó «libre» antes ya ha escrito: lo veremos al releer
-        const r = await leerD();
-        if (r && r.id === id) { hasta = nuevo.hasta; temporizador = setInterval(renovar, T.renovar); temporizador.unref && temporizador.unref(); return; }
-      }
-      if (Date.now() - inicio > T.esperaMax) throw new Error('no se pudo tomar el permiso de escritura (otro proceso lo tiene)');
+      let ok = false; try { ok = await sola(); } catch (e) { console.error('[unico] no se puede listar las instancias:', e.message); }
+      if (ok) { await espera(T.silencio); if (await sola()) { listo = true; return; } }
+      if (Date.now() - inicio > T.esperaMax) throw new Error('hay otra instancia del servicio activa: no se habilitan escrituras');
       await espera(T.sondeo);
     }
   }
   return {
-    id,
+    id: instancia,
     tomar() { if (!tomado) { tomado = tomarYa(); tomado.catch(() => { tomado = null; }); } return tomado; },
-    // Se puede empezar un paso que debe terminar antes de que caduque el permiso.
-    vigente() { return !perdido && !soltado && Date.now() < hasta - T.reserva; },
-    motivo() { return perdido || (soltado ? 'permiso soltado (apagado)' : 'permiso caducado'); },
-    async soltar() {
-      if (soltado) return; soltado = true; if (temporizador) clearInterval(temporizador);
-      try { const d = await leerD(); if (d && d.id === id) await cli.pedir(nombre, 'PUT', JSON.stringify({ id, hasta: Date.now(), liberado: true })); } catch (e) { console.error('[dueno] no se pudo soltar (caducará solo):', e.message); }
-    },
-    _parar() { soltado = true; if (temporizador) clearInterval(temporizador); }, // pruebas: «muere» sin soltar
+    vigente() { return listo && !soltado; },
+    motivo() { return soltado ? 'apagando' : 'aún no es la única instancia'; },
+    async soltar() { soltado = true; },
   };
 }
-function dueno(cli) { if (!duenoGlobal) duenoGlobal = crearDueno(cli); return duenoGlobal; }
+let unicoGlobal = null;
+function unico(cli) { if (!unicoGlobal) unicoGlobal = crearUnico(cli); return unicoGlobal; }
 
 function almacenRender(prefijo, { maxTrozos = 2, legado = null, cli = clienteRender(), permiso = null } = {}) {
   const pedir = cli.pedir;
-  const permisoDe = () => permiso || dueno(cli);
+  const permisoDe = () => permiso || unico(cli);
   let man = null;   // índice confirmado
   let bueno = null; // hueco con la última copia íntegra (normalmente man.cur)
   async function leerHueco(h) {
@@ -156,7 +145,7 @@ function almacenRender(prefijo, { maxTrozos = 2, legado = null, cli = clienteRen
       for (let k = 0; k < trozos.length; k++) await pedir(`${prefijo}_${slot}_${k}`, 'PUT', trozos[k]);
       const nuevo = { cur: { slot, n: trozos.length, sha: sha(v), len: v.length, en: Date.now() }, prev: bueno, gen: (man.gen || 0) + 1, op: crypto.randomUUID(), por: P.id };
       if (!P.vigente()) throw Object.assign(new Error(prefijo + ': el permiso caduca antes de confirmar (no se ha tocado el índice)'), { valla: true });
-      try { await pedir(prefijo + '_MAN', 'PUT', JSON.stringify(nuevo), () => P.vigente()); } // cada intento empieza con > RESERVA de permiso
+      try { await pedir(prefijo + '_MAN', 'PUT', JSON.stringify(nuevo), () => P.vigente()); } // no se reintenta si esta instancia ya se está apagando
       catch (e) { // respuesta perdida o error: reconciliar con lo que hay de verdad
         let real; try { real = await leerMan(); } catch (e2) { throw Object.assign(new Error(prefijo + ': guardado INCIERTO (no se puede leer el índice): ' + e.message), { incierto: true }); }
         if (mismoMan(real, nuevo)) { /* se aplicó: sigue como hecho */ }
@@ -189,4 +178,4 @@ function modo() {
   if (process.env.RENDER || process.env.NODE_ENV === 'production') throw new Error('faltan CARTERA_RENDER_CLAVE o CARTERA_RENDER_SERVICIO en producción (no se usa un archivo efímero)');
   return 'archivo';
 }
-module.exports = { almacenRender, almacenArchivo, modo, clienteRender, crearDueno, T, _reiniciarDueno: () => { duenoGlobal = null; } };
+module.exports = { almacenRender, almacenArchivo, modo, clienteRender, crearUnico, T, _reiniciarUnico: () => { unicoGlobal = null; } };

@@ -9,7 +9,7 @@ const crypto = require('crypto');
 process.env.CARTERA_RENDER_SERVICIO = 'srv-test';
 process.env.CARTERA_RENDER_CLAVE = 'clave-test';
 const A = require('../alive/almacen.js');
-Object.assign(A.T, { vida: 600, renovar: 150, margen: 120, reserva: 100, esperaMax: 3000, peticion: 200, sondeo: 30, reintento: 5 });
+Object.assign(A.T, { silencio: 120, esperaMax: 1500, peticion: 200, sondeo: 30, reintento: 5 });
 
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const URL_RE = /^https:\/\/api\.render\.com\/v1\/services\/([^/]+)\/env-vars\/(.+)$/;
@@ -21,7 +21,13 @@ function renderFalso() {
   const fallos = [];
   const log = [];
   const resp = (status, obj) => ({ status, ok: status >= 200 && status < 300, json: async () => obj });
+  const instancias = [];
   async function fetchFalso(url, opts = {}) {
+    if (/\/services\/srv-test\/instances$/.test(url)) {
+      const f = fallos.find(x => x.veces > 0 && x.cuando({ metodo: 'GET', nombre: '#instancias' }));
+      if (f) { f.veces--; if (f.accion && f.accion.status) return resp(f.accion.status, {}); }
+      return resp(200, instancias.map(id => ({ id, createdAt: '2026-12-14T00:00:00Z' })));
+    }
     const m = URL_RE.exec(url); assert.ok(m, 'URL inesperada ' + url);
     assert.equal(m[1], 'srv-test');
     assert.equal(opts.headers.authorization, 'Bearer clave-test');
@@ -47,25 +53,30 @@ function renderFalso() {
     return r;
   }
   const falla = (cuando, accion, veces = Infinity) => { const f = { cuando, accion, veces }; fallos.push(f); return f; };
-  return { store, fallos, log, fetch: fetchFalso, falla, limpiar: () => { fallos.length = 0; } };
+  return { store, fallos, log, instancias, fetch: fetchFalso, falla, limpiar: () => { fallos.length = 0; } };
 }
 
 let R;
 const abiertos = [];
-// Un «proceso»: cliente propio + permiso propio.
-function proceso() {
+// Un «proceso»: una instancia de Render (se añade a la lista de instancias) con su cliente y su puerta de escritor único.
+let nInst = 0;
+function proceso({ registrar = true } = {}) {
+  const id = 'srv-test-inst-' + (++nInst);
+  if (registrar) R.instancias.push(id);
   const cli = A.clienteRender();
-  const permiso = A.crearDueno(cli);
+  const permiso = A.crearUnico(cli, id);
   abiertos.push(permiso);
-  return { cli, permiso, alm: (prefijo, o = {}) => A.almacenRender(prefijo, { cli, permiso, ...o }) };
+  const fuera = () => { const k = R.instancias.indexOf(id); if (k >= 0) R.instancias.splice(k, 1); };
+  const s0 = permiso.soltar; permiso.soltar = async () => { await s0(); fuera(); }; // apagarse = dejar de existir para Render
+  return { id, cli, permiso, fuera, alm: (prefijo, o = {}) => A.almacenRender(prefijo, { cli, permiso, ...o }) };
 }
 test.beforeEach(() => {
   R = renderFalso();
   globalThis.fetch = R.fetch;
-  A._reiniciarDueno();
+  A._reiniciarUnico();
   delete process.env.ALIVE_RECUPERAR;
 });
-test.afterEach(() => { for (const p of abiertos.splice(0)) p._parar(); A._reiniciarDueno(); });
+test.afterEach(() => { for (const p of abiertos.splice(0)) p.soltar(); A._reiniciarUnico(); });
 
 const es = (nombre, metodo) => x => x.nombre === nombre && (!metodo || x.metodo === metodo);
 const gz = obj => zlib.gzipSync(JSON.stringify(obj)).toString('base64');
@@ -177,62 +188,67 @@ test('2f. 500 transitorio en un trozo → se reintenta y guarda', async () => {
 });
 
 // ---------- 3 ----------
-test('3a. dos escritores: B espera mientras A renueva; A suelta → B lo toma y ve lo último de A; A ya no escribe (valla)', async () => {
-  const pa = proceso(), pb = proceso();
-  const sa = pa.alm('C'), sb = pb.alm('C');
+test('3a. relevo sin solapamiento: B espera mientras A existe; A sigue escribiendo; al desaparecer A, B lee lo último de A', async () => {
+  const a = proceso(); const sa = a.alm('C');
   await sa.leer(); await sa.guardar({ v: 1 });
-  let bListo = false;
-  const lecturaB = sb.leer().then(r => { bListo = true; return r; });
-  // A sigue escribiendo durante más de una vida del permiso (600 ms) gracias a la renovación
-  for (let i = 2; i <= 8; i++) { await espera(120); await sa.guardar({ v: i }); }
-  assert.equal(bListo, false, 'B no debe tomar el permiso mientras A lo renueva');
-  assert.equal(JSON.parse(R.store.get('ALIVE_DUENO')).id, pa.permiso.id);
-  await sa.soltar();
-  const r = await lecturaB;
-  assert.deepEqual(r, { datos: { v: 8 }, origen: 'actual' });
-  assert.equal(JSON.parse(R.store.get('ALIVE_DUENO')).id, pb.permiso.id);
-  await assert.rejects(sa.guardar({ v: 99 }), e => e.valla === true);
-  assert.equal(await sb.guardar({ v: 9 }), 9);
+  const b = proceso(); const sb = b.alm('C');
+  let leido = null; const pb = sb.leer().then(r => { leido = r; });
+  await espera(200);
+  assert.equal(leido, null, 'B no lee mientras A existe');
+  await sa.guardar({ v: 2 }); // A sigue siendo el escritor hasta irse
+  a.fuera();                  // Render apaga A
+  await pb;
+  assert.deepEqual(leido.datos, { v: 2 });
+  await sb.guardar({ v: 3 });
+  assert.equal(man('C').gen, 3);
 });
 
-test('3b. A muere sin soltar (_parar) → B solo lo toma tras caducidad + margen', async () => {
-  const pa = proceso(), pb = proceso();
-  const sa = pa.alm('C'), sb = pb.alm('C');
+test('3b. nunca queda sola (otra instancia viva) → esperaMax: error, no lee ni escribe', async () => {
+  proceso(); const b = proceso(); const sb = b.alm('C');
+  await silencio(() => assert.rejects(sb.leer(), /otra instancia/));
+  await assert.rejects(sb.guardar({ v: 1 }), /no se leyó/);
+});
+
+test('3c. sin id de instancia → no escribe (fallo cerrado)', async () => {
+  const cli = A.clienteRender(); const permiso = A.crearUnico(cli, '');
+  await assert.rejects(A.almacenRender('C', { cli, permiso }).leer(), /RENDER_INSTANCE_ID/);
+});
+
+test('3d. la lista de instancias falla (500) → no se habilita hasta que responda bien', async () => {
+  const b = proceso(); const sb = b.alm('C');
+  R.falla(es('#instancias'), { status: 500 }, 3);
+  const t0 = Date.now();
+  await silencio(() => sb.leer());
+  assert.ok(Date.now() - t0 >= A.T.sondeo * 3, 'esperó a que la lista respondiera');
+});
+
+test('3e. otra instancia aparece durante el silencio → vuelve a esperar', async () => {
+  const b = proceso(); const sb = b.alm('C');
+  let ok = false; const p = sb.leer().then(() => { ok = true; });
+  await espera(40); const c = proceso({ registrar: true }); // aparece durante el silencio de B
+  await espera(A.T.silencio + 60);
+  assert.equal(ok, false, 'no se habilita con otra instancia viva');
+  c.fuera(); await p; assert.equal(ok, true);
+});
+
+test('3f. PUT tardío de una instancia vieja que llega después de que B leyó → la valla lo detecta en el siguiente guardado de B', async () => {
+  const a = proceso(); const sa = a.alm('C');
   await sa.leer(); await sa.guardar({ v: 1 });
-  pa.permiso._parar();
-  const hasta = JSON.parse(R.store.get('ALIVE_DUENO')).hasta;
-  const r = await sb.leer();
-  const t = Date.now();
-  assert.ok(t >= hasta + A.T.margen + A.T.margen, `B tomó el permiso demasiado pronto (${t - hasta} ms tras caducar)`);
-  assert.deepEqual(r, { datos: { v: 1 }, origen: 'actual' });
+  a.fuera();
+  const b = proceso(); const sb = b.alm('C');
+  await sb.leer();
+  // simulación: llega tarde un índice escrito por A (p. ej. petición retenida en la red)
+  const m = man('C'); R.store.set('C_MAN', JSON.stringify({ ...m, gen: m.gen + 1, op: 'tardio' }));
+  await assert.rejects(sb.guardar({ v: 2 }), e => e.valla === true);
+});
+
+test('3g. al apagarse (soltar) no se reintenta el índice y no se escribe más', async () => {
+  const a = proceso(); const sa = a.alm('C');
+  await sa.leer(); await sa.guardar({ v: 1 });
+  await a.permiso.soltar();
   await assert.rejects(sa.guardar({ v: 2 }), e => e.valla === true);
 });
 
-test('3c. A pierde el permiso (B lo tomó tras caducar mientras A estaba parado) → la renovación lo detecta y A queda vallado', async () => {
-  const pa = proceso(), pb = proceso();
-  const sa = pa.alm('C'), sb = pb.alm('C');
-  await sa.leer(); await sa.guardar({ v: 1 });
-  // A no puede renovar: GET del permiso falla siempre para A
-  const origPedir = pa.cli.pedir;
-  pa.cli.pedir = async (n, ...r) => { if (n === 'ALIVE_DUENO') throw new Error('red caída'); return origPedir(n, ...r); };
-  await silencio(async () => {
-    await sb.leer();
-    pa.cli.pedir = origPedir;
-    await espera(A.T.renovar + 50);
-  });
-  await assert.rejects(sa.guardar({ v: 2 }), e => e.valla === true && /otro proceso|caducado/.test(e.message));
-  assert.equal(await sb.guardar({ v: 3 }), 2);
-});
-
-test('3d. esperaMax: B no consigue el permiso de un A vivo → error, no lee', async () => {
-  const pa = proceso(), pb = proceso();
-  await pa.alm('C').leer();
-  const old = A.T.esperaMax; A.T.esperaMax = 400;
-  try { await assert.rejects(pb.alm('C').leer(), /no se pudo tomar el permiso/); }
-  finally { A.T.esperaMax = old; }
-});
-
-// ---------- 4 ----------
 test('4. valla por índice viejo: otro escritor cambió _MAN → guardar falla con valla y no toca nada', async () => {
   const p = proceso(); const s1 = p.alm('C'), s2 = p.alm('C');
   await s1.leer(); await s1.guardar({ v: 1 });

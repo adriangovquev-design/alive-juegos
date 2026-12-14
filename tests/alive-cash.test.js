@@ -241,3 +241,65 @@ test('entrada pedida y nunca usada → se devuelve sola al caducar', async () =>
     c.ws.close();
   } finally { parar(S); }
 });
+
+test('marcado INCIERTO (la cartera no sabe si guardó) → no dice «no se ha hecho nada», la entrada queda bloqueada y la cartera cerrada', async () => {
+  const S = await arrancar();
+  try {
+    const fa = await entrar(S, 'adrian', '1111');
+    const cash = await entrada(S, fa);
+    S.fallos('marcar_ticket:incierto');
+    const c = cliente(S); await c.open;
+    c.send('create_room', { game: 'texas', lang: 'es', cash });
+    const e = await c.espera(m => m.type === 'error' && m.code === 'CASH_TICKET');
+    assert.ok(e); assert.match(e.message, /No se sabe/); assert.doesNotMatch(e.message, /no se ha hecho nada/);
+    S.fallos('');
+    c.send('create_room', { game: 'texas', lang: 'es', cash }); // no se reintenta con la misma entrada
+    await delay(400);
+    assert.equal(c.msgs.find(m => m.type === 'room_created'), undefined);
+    const r = await api(S, fa, '/sentarse', { nivel: 'c25', importe: 1000 });
+    assert.equal(r.status, 503, 'la cartera queda cerrada hasta revisarla');
+    c.ws.close();
+  } finally { parar(S); }
+});
+
+test('caída brusca antes de la primera mano, con recompra → cierre con la última cifra exacta (entrada + recompra)', async () => {
+  const S = await arrancar();
+  const fa0 = await entrar(S, 'adrian', '1111');
+  const antes = await saldo(S, fa0);
+  const host = cliente(S); await host.open;
+  host.send('create_room', { game: 'texas', lang: 'es', cash: await entrada(S, fa0, 1000) });
+  await host.espera(m => m.type === 'room_created');
+  host.send('cash_recompra', { cash: await entrada(S, fa0, 1500) });
+  await host.espera(m => m.type === 'cash_recarga');
+  S.srv.kill('SIGKILL'); await delay(300);
+  const S2 = await arrancar({ dir: S.dir });
+  try {
+    const fa = await entrar(S2, 'adrian', '1111');
+    const adm = await api(S2, fa, '/admin');
+    const principal = adm.d.mesas.find(m => !m.principal);
+    assert.equal(principal.activa, false); assert.equal(principal.ultimo, 2500);
+    const r = await api(S2, fa, '/admin', { accion: 'cerrar_mesa_ultimo', ticket: principal.id });
+    assert.equal(r.status, 200);
+    assert.equal(await saldo(S2, fa), antes, 'recupera exactamente lo que tenía en la mesa');
+    assert.equal((await api(S2, fa, '/admin')).d.mesas.length, 0, 'recompra cerrada también');
+  } finally { parar(S2); }
+});
+
+test('cobro rechazado por la cartera queda visible al administrador (alerta durable)', async () => {
+  const S = await arrancar();
+  try {
+    const fa = await entrar(S, 'adrian', '1111');
+    const host = cliente(S); await host.open;
+    const cash = await entrada(S, fa, 1000);
+    host.send('create_room', { game: 'texas', lang: 'es', cash });
+    await host.espera(m => m.type === 'room_created');
+    const adm0 = await api(S, fa, '/admin');
+    await api(S, fa, '/admin', { accion: 'cerrar_mesa', ticket: adm0.d.mesas[0].id, importe: 5 }); // el admin la cierra con otra cifra
+    host.send('cash_levantarse', {});
+    await host.espera(m => m.type === 'error' && m.code === 'CASH_COBRO');
+    const adm = await api(S, fa, '/admin');
+    assert.ok(adm.d.cobrosPendientes.some(x => x.estado === 'rechazado'));
+    assert.ok(adm.d.alertas.some(a => a.tipo === 'cobro_distinto' && !a.vista));
+    host.ws.close();
+  } finally { parar(S); }
+});

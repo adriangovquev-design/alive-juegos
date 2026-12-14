@@ -95,3 +95,21 @@ test('saneado en servidor: sin URLs, números largos, claves ni texto libre en c
 test('igual(): texto Unicode de distinta longitud en bytes no lanza', () => {
   assert.equal(igual('ñññ', 'abc'), false); assert.equal(igual('abc', 'abc'), true); assert.equal(igual('€', 'ab'), false);
 });
+
+test('POST con sesión no válida → 401 (no se atribuye a anónimo)', async () => {
+  const express = require('express'); const http = require('http');
+  const dir = require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'reg-'));
+  process.env.REGISTRO_ARCHIVO = dir + '/r.json'; process.env.CARTERA_ARCHIVO = dir + '/c.json'; process.env.JUEGOS_SECRETO = 'x'; process.env.ALIVE_USUARIOS = 'pedro:Pedro:2222';
+  const app = express(); require('../alive/servidor').montarAlive(app);
+  const srv = http.createServer(app).listen(0); await new Promise(r => srv.once('listening', r));
+  try {
+    const url = 'http://127.0.0.1:' + srv.address().port + '/api/alive/registro';
+    const caducada = 'pedro.1000000000.' + 'a'.repeat(64);
+    let r = await fetch(url, { method: 'POST', headers: { authorization: 'Bearer ' + caducada }, body: JSON.stringify({ apuntes: [ap('gggggg1')] }) });
+    assert.equal(r.status, 401);
+    r = await fetch(url, { method: 'POST', headers: { authorization: 'Bearer basura' }, body: JSON.stringify({ apuntes: [ap('gggggg2')] }) });
+    assert.equal(r.status, 401);
+    r = await fetch(url, { method: 'POST', body: JSON.stringify({ apuntes: [ap('gggggg3')] }) });
+    assert.equal(r.status, 200, 'sin cabecera sí es anónimo');
+  } finally { srv.close(); }
+});

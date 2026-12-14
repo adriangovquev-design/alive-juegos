@@ -246,8 +246,9 @@ function montarAlive(app) {
   globalThis.aliveTicket = {
     lista: () => !!cartera && !storage.cerrada(),
     abierto: id => { if (!cartera || storage.cerrada()) return false; const t = storage.datos.get('t:' + id); return !!(t && !t.cerrado && !t.sentado); },
-    marcar: id => pedir({ op: 'marcar_ticket', ticket: id }, { interno: true }),
-    estado: fichas => pedir({ op: 'mesa_estado', fichas }, { interno: true }), // última cifra conocida de cada entrada (para reconciliar)
+    marcar: (id, principal) => pedir({ op: 'marcar_ticket', ticket: id, principal }, { interno: true }),
+    alerta: a => pedir({ op: 'alerta', ...a }, { interno: true }),
+    estado: fichas => pedir({ op: 'mesa_estado', fichas }, { interno: true }), // fichas exactas al acabar cada mano (para reconciliar)
   };
   const json = express.json({ limit: '8kb' });
   process.on('uncaughtExceptionMonitor', e => R.servidor('servidor_excepcion', { msg: String(e && e.message) }));
@@ -271,6 +272,9 @@ function montarAlive(app) {
   app.use('/api/alive/registro', cors);
   app.post('/api/alive/registro', express.text({ limit: '64kb', type: () => true }), async (req, res) => {
     const p = quienEs(req), quien = p ? p.u : 'anonimo';
+    // Sesión presente pero no válida (caducada, PIN cambiado, falsa) → 401: el móvil conserva el lote hasta renovarla.
+    // Nunca se atribuye a «anonimo» un lote que venía identificado (revisión ChatGPT 17:18, R5).
+    if (!p && req.get('authorization')) return res.status(401).json({ error: 'sesion' });
     if (frena('ip|' + ipDe(req), 30, 60e3) || frena('u|' + quien, p ? 60 : 200, 60e3)) return res.status(429).json({ error: 'despacio' });
     const ahora = Date.now(); if (ahora - globalR.t > 60e3) globalR = { n: 0, t: ahora }; if (++globalR.n > 600) return res.status(429).json({ error: 'despacio' });
     let b; try { b = JSON.parse(req.body || '{}'); } catch { return res.status(400).json({ error: 'json' }); }
