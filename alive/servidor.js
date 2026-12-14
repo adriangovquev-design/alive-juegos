@@ -18,6 +18,8 @@ function usuarios() {
 }
 const firmar = txt => crypto.createHmac('sha256', String(process.env.JUEGOS_SECRETO || '')).update('sesion|' + txt).digest('hex');
 const huellaPin = p => crypto.createHmac('sha256', String(process.env.JUEGOS_SECRETO || '')).update('pin|' + p.u + '|' + p.pin).digest('hex').slice(0, 16);
+// IP real del cliente detrás del proxy de Render (IP_CABECERA=true-client-ip); si falta, la de express.
+const ipDe = req => { const c = String(process.env.IP_CABECERA || '').toLowerCase(); const v = c && String(req.get(c) || '').split(',')[0].trim(); return v || req.ip || ''; };
 const igual = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 function quienEs(req) {
   const m = /^Bearer ([\w.-]{1,40})\.(\d{10})\.([0-9a-f]{64})$/.exec(req.get('authorization') || ''); if (!m) return null;
@@ -163,7 +165,7 @@ async function montarAlive(app) {
   app.use('/api/alive/registro', cors);
   app.post('/api/alive/registro', express.text({ limit: '64kb', type: () => true }), async (req, res) => {
     const p = quienEs(req), quien = p ? p.u : 'anonimo';
-    if (frena('ip|' + (req.ip || ''), 20, 60e3) || frena('u|' + quien, p ? 60 : 200, 60e3)) return res.status(429).json({ error: 'despacio' });
+    if (frena('ip|' + ipDe(req), 30, 60e3) || frena('u|' + quien, p ? 60 : 200, 60e3)) return res.status(429).json({ error: 'despacio' });
     const ahora = Date.now(); if (ahora - globalR.t > 60e3) globalR = { n: 0, t: ahora }; if (++globalR.n > 600) return res.status(429).json({ error: 'despacio' });
     let b; try { b = JSON.parse(req.body || '{}'); } catch { return res.status(400).json({ error: 'json' }); }
     if (!Array.isArray(b.apuntes)) return res.status(400).json({ error: 'apuntes' });
@@ -183,10 +185,10 @@ async function montarAlive(app) {
     if (!process.env.JUEGOS_SECRETO) return res.status(503).json({ error: 'Servidor sin configurar' });
     const u = String((req.body || {}).usuario || '').toLowerCase().trim().slice(0, 40), pin = String((req.body || {}).pin || '').trim().slice(0, 12);
     const fallos = k => (frenos.get(k) || []).filter(t => Date.now() - t < 15 * 60e3).length;
-    if (fallos('pin|' + req.ip + '|' + u) >= 8 || fallos('pinU|' + u) >= 20 || fallos('pinG') >= 100) return res.status(429).json({ error: 'Demasiados intentos: espera 15 minutos' });
+    if (fallos('pin|' + ipDe(req) + '|' + u) >= 8 || fallos('pinU|' + u) >= 20 || fallos('pinG') >= 100) return res.status(429).json({ error: 'Demasiados intentos: espera 15 minutos' });
     const p = usuarios().get(u);
-    if (!p || !igual(pin.padEnd(12), p.pin.padEnd(12))) { R.servidor('entrar_fallo', {}); for (const k of ['pin|' + req.ip + '|' + u, 'pinU|' + u, 'pinG']) frena(k, 1e9, 15 * 60e3); return res.status(401).json({ error: 'Nombre o PIN incorrecto' }); }
-    frenos.delete('pin|' + req.ip + '|' + u); R.servidor('entrar_ok', { u: p.u });
+    if (!p || !igual(pin.padEnd(12), p.pin.padEnd(12))) { R.servidor('entrar_fallo', {}); for (const k of ['pin|' + ipDe(req) + '|' + u, 'pinU|' + u, 'pinG']) frena(k, 1e9, 15 * 60e3); return res.status(401).json({ error: 'Nombre o PIN incorrecto' }); }
+    frenos.delete('pin|' + ipDe(req) + '|' + u); R.servidor('entrar_ok', { u: p.u });
     const caduca = Math.floor(Date.now() / 1000) + 90 * 86400;
     res.json({ nombre: p.u, mostrar: p.mostrar, admin: p.admin, caduca, ficha: `${p.u}.${caduca}.${firmar(p.u + '.' + caduca + '.' + huellaPin(p))}` });
   });
