@@ -1697,6 +1697,23 @@ wss.on('connection', (ws, req) => {
       return;
     }
 
+    // --- emote (A'LIVE): emoticono que un jugador lanza a otro (o a toda la mesa). Lista cerrada, máximo uno cada 1,2 s.
+    if (type === 'emote') {
+      if (!currentRoom) return;
+      const info = currentRoom.players.get(ws);
+      if (!info) return;
+      const { e, to } = data || {};
+      const EMOTES = ['tomate', 'cerveza', 'rosa', 'aplauso', 'risa', 'enfado', 'pez', 'tiburon', 'fuego', 'beso', 'llorar', 'pensar', 'corazon', 'huevo', 'gallina', 'trofeo'];
+      if (!EMOTES.includes(e)) return;
+      const destino = Number.isInteger(to) ? to : -1;
+      if (destino !== -1 && !roomPlayersList(currentRoom).some(p => p.index === destino)) return;
+      const ahora = Date.now();
+      if (ws._ultimoEmote && ahora - ws._ultimoEmote < 1200) return;
+      ws._ultimoEmote = ahora;
+      broadcastRoom(currentRoom, { type: 'emote', from: info.index, to: destino, e });
+      return;
+    }
+
     // --- game_move ---
     if (type === 'game_move') {
       if (!currentRoom) return;
