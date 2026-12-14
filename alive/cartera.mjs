@@ -72,6 +72,11 @@ export class Cartera {
         await this.s.put({ ['c:' + u]: c, ['t:' + t.id]: t }); await this.mov(u, 'entrada', -imp, c.saldo, 'Entrada en mesa ' + n.nombre);
         return R({ ok: true, ticket: t, saldo: c.saldo });
       }
+      case 'marcar_ticket': { // el servidor de juegos marca la entrada como usada al sentar al jugador (una sola vez, también tras reinicios)
+        const t = await this.s.get('t:' + b.ticket); if (!t || t.cerrado) return R({ error: 'Ticket no válido' }, 404);
+        if (t.sentado) return R({ error: 'Ticket ya usado' }, 409);
+        t.sentado = true; t.sentadoEn = Date.now(); await this.s.put('t:' + t.id, t); return R({ ok: true });
+      }
       case 'cobro': { // lo pide el servidor de juegos (firma comprobada por el Worker) al levantarse el jugador
         const t = await this.s.get('t:' + b.ticket); if (!t) return R({ error: 'Ticket desconocido' }, 404);
         if (t.cerrado) return R({ ok: true, repetido: true, importe: t.cobro });

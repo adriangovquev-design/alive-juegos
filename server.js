@@ -1161,6 +1161,9 @@ function compactSeats(room) {
 // se comprueba, se sienta al jugador con esas fichas y, al levantarse (o al irse o cerrarse la mesa), se manda a la
 // cartera lo que tenga, firmado. Sin JUEGOS_SECRETO no hay mesas de dinero.
 const usadosCash = new Set();
+// Entrada libre: no usada en este arranque ni marcada «sentado» en la cartera (que se guarda de forma durable → vale tras reinicios).
+const ticketLibre = id => !usadosCash.has(id) && (!globalThis.aliveTicket || globalThis.aliveTicket.abierto(id));
+function usarTicket(id) { usadosCash.add(id); if (globalThis.aliveTicket) globalThis.aliveTicket.marcar(id).then(r => { if (r.status !== 200) console.error('[cash] marcar entrada', id, r.status, r.d); }); }
 const hmacCash = txt => crypto.createHmac('sha256', String(process.env.JUEGOS_SECRETO || '')).update(txt).digest('hex');
 function verificarTicket(c) {
   if (!process.env.JUEGOS_SECRETO || !c || typeof c !== 'object') return null;
@@ -1179,7 +1182,7 @@ async function cobrarCash(ticketId, importe, intento = 0) {
   const base = String(process.env.ALIVE_URL || '').replace(/\/$/, '');
   if (!base && globalThis.aliveCobro) { // cartera en este mismo servidor
     try { const r = await globalThis.aliveCobro(ticketId, importe); if (r.status >= 500) throw new Error('HTTP ' + r.status); if (r.status >= 400) console.error('[cash] cobro rechazado', ticketId, r.status, r.d); }
-    catch (e) { if (intento < 5) setTimeout(() => cobrarCash(ticketId, importe, intento + 1), 1000 * 2 ** intento); else console.error('[cash] cobro perdido (lo cierra el administrador):', ticketId, importe, e && e.message); }
+    catch (e) { setTimeout(() => cobrarCash(ticketId, importe, intento + 1), 1000 * Math.min(2 ** intento, 300)); if (intento === 5) console.error('[cash] cobro sin guardar, se sigue reintentando:', ticketId, importe, e && e.message); } // nunca se abandona: la cartera solo lo cobra una vez
     return;
   }
   if (!base) { console.error('[cash] sin ALIVE_URL: no se puede cobrar', ticketId, importe); return; }
@@ -1299,15 +1302,16 @@ wss.on('connection', (ws, req) => {
         ws.send(JSON.stringify({ type: 'error', message: serverT(currentRoom, 'invalid_game_type') }));
         return;
       }
+      if (game === 'quizrace' && lang === 'es') { ws.send(JSON.stringify({ type: 'error', message: 'Este juego aún no está disponible en español.' })); return; }
       let cashT = null;
       if (data && data.cash) {
         cashT = game === 'texas' ? verificarTicket(data.cash) : null;
-        if (!cashT || usadosCash.has(cashT.id)) { ws.send(JSON.stringify({ type: 'error', code: 'CASH_TICKET', message: 'La entrada no es válida' })); return; }
+        if (!cashT || !ticketLibre(cashT.id)) { ws.send(JSON.stringify({ type: 'error', code: 'CASH_TICKET', message: 'La entrada no es válida' })); return; }
       }
       if (currentRoom) leaveCurrentRoom();
       const result = createRoom(ws, game, typeof lang === 'string' && lang ? lang : 'zh');
       if (result && cashT) {
-        usadosCash.add(cashT.id);
+        usarTicket(cashT.id);
         const room = result.room;
         room.cash = { nivelId: cashT.nivelId, ...cashT.nivel };
         room.options = { ...room.options, cash: { ...room.cash } };
@@ -1520,8 +1524,8 @@ wss.on('connection', (ws, req) => {
       let cashJ = null;
       if (room.cash) {
         cashJ = verificarTicket(data && data.cash);
-        if (!cashJ || usadosCash.has(cashJ.id) || !mismoNivel(cashJ.nivel, room.cash)) {
-          if (cashJ && !usadosCash.has(cashJ.id)) { usadosCash.add(cashJ.id); cobrarCash(cashJ.id, cashJ.importe); }
+        if (!cashJ || !ticketLibre(cashJ.id) || !mismoNivel(cashJ.nivel, room.cash)) {
+          if (cashJ && ticketLibre(cashJ.id)) { usadosCash.add(cashJ.id); cobrarCash(cashJ.id, cashJ.importe); }
           ws.send(JSON.stringify({ type: 'error', code: 'CASH_TICKET', message: 'Esta mesa es de dinero: entra desde tu cartera con una entrada de su nivel' })); return;
         }
       }
@@ -1544,7 +1548,7 @@ wss.on('connection', (ws, req) => {
         return;
       }
       room.players.set(ws, { name: (room._lang === 'es' ? 'Jugador ' : 'Player ') + (idx + 1), index: idx, avatar: '😊', resumeToken: crypto.randomUUID(), disconnectedAt: null });
-      if (cashJ) { usadosCash.add(cashJ.id); room.players.get(ws).cash = { ticket: cashJ.id, u: cashJ.u, fichas: cashJ.importe, enMano: false, recargas: [], tickets: [] }; room.readyPlayers.add(idx); }
+      if (cashJ) { usarTicket(cashJ.id); room.players.get(ws).cash = { ticket: cashJ.id, u: cashJ.u, fichas: cashJ.importe, enMano: false, recargas: [], tickets: [] }; room.readyPlayers.add(idx); }
       if (room.players.size === 1) room.hostWS = ws;
       currentRoomId = roomId;
       currentRoom = room;
@@ -1818,8 +1822,8 @@ wss.on('connection', (ws, req) => {
       if (!currentRoom || !currentRoom.cash) return;
       const info = currentRoom.players.get(ws); if (!info || !info.cash) return;
       const t = verificarTicket(data && data.cash);
-      if (!t || usadosCash.has(t.id) || !mismoNivel(t.nivel, currentRoom.cash) || t.u !== info.cash.u) { ws.send(JSON.stringify({ type: 'error', code: 'CASH_TICKET', message: 'Recompra no válida' })); return; }
-      usadosCash.add(t.id); info.cash.tickets.push(t.id); info.cash.recargas.push(t.importe);
+      if (!t || !ticketLibre(t.id) || !mismoNivel(t.nivel, currentRoom.cash) || t.u !== info.cash.u) { ws.send(JSON.stringify({ type: 'error', code: 'CASH_TICKET', message: 'Recompra no válida' })); return; }
+      usarTicket(t.id); info.cash.tickets.push(t.id); info.cash.recargas.push(t.importe);
       ws.send(JSON.stringify({ type: 'cash_recarga', importe: t.importe }));
       return;
     }

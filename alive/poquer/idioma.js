@@ -4,6 +4,7 @@
 // - Lo que no esté en el diccionario y parezca español se apunta en el registro («sin_traducir») para completarlo.
 import { registrar } from './registro.js';
 const CLAVE = 'alive-idioma';
+const huella = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
 export const idioma = () => { try { return localStorage.getItem(CLAVE) === 'en' ? 'en' : 'es'; } catch { return 'es'; } };
 export function cambiarIdioma(l) { try { localStorage.setItem(CLAVE, l === 'en' ? 'en' : 'es'); localStorage.setItem('lang', l === 'en' ? 'en' : 'es'); } catch {} location.reload(); }
 let D = null, claves = [];
@@ -19,12 +20,12 @@ function traducir(t) {
   let r = lim;
   for (const k of claves) if (r.includes(k)) r = r.split(k).join(D[k]); // frases dentro de textos compuestos
   for (const [re, x] of REGLAS) r = r.replace(re, x);
-  if (r === lim && PALABRA_ES.test(lim) && /[a-z]{3}/i.test(lim) && vistos.size < 400 && !vistos.has(lim)) { vistos.add(lim); registrar('sin_traducir', { t: lim.slice(0, 160), pantalla: location.pathname + location.hash }); }
+  if (r === lim && PALABRA_ES.test(lim) && /[a-z]{3}/i.test(lim) && vistos.size < 400 && !vistos.has(lim)) { vistos.add(lim); registrar('sin_traducir', { h: huella(lim), n: lim.length, pantalla: (location.pathname + location.hash).split('?')[0].slice(0, 60) }); } // solo huella: nunca el texto (puede ser de la persona)
   return t.replace(lim, r);
 }
 const ATRIB = ['placeholder', 'title', 'aria-label'];
 function recorrer(raiz) {
-  const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode && /^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode && (/^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(n.parentNode.nodeName) || (n.parentNode.closest && n.parentNode.closest('[data-usuario],[contenteditable],[translate=no]'))) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   const nodos = []; while (w.nextNode()) nodos.push(w.currentNode);
   for (const n of nodos) { const v = traducir(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
   if (raiz.querySelectorAll) for (const el of [raiz, ...raiz.querySelectorAll('[placeholder],[title],[aria-label]')]) for (const a of ATRIB) if (el.getAttribute && el.getAttribute(a)) { const v = traducir(el.getAttribute(a)); if (v !== el.getAttribute(a)) el.setAttribute(a, v); }
@@ -32,8 +33,8 @@ function recorrer(raiz) {
 export async function iniciarIdioma(ruta = new URL('./idioma_en.json', import.meta.url).href) {
   document.documentElement.lang = idioma();
   if (idioma() !== 'en') return;
-  try { D = await (await fetch(ruta)).json(); } catch { return; }
-  claves = Object.keys(D).filter(k => k.length >= 8).sort((a, b) => b.length - a.length);
+  try { const r = await fetch(ruta); if (!r.ok) throw new Error('HTTP ' + r.status); D = await r.json(); } catch (e) { registrar('error', { que: 'idioma_diccionario', msg: String(e && e.message) }); document.documentElement.lang = 'es'; return; } // sin diccionario: se queda en español y se apunta
+  claves = Object.keys(D).filter(k => k.trim().split(/\s+/).length >= 3) // solo frases de 3+ palabras dentro de textos compuestos (no se tocan palabras sueltas escritas por la persona).sort((a, b) => b.length - a.length);
   const orig = { alert: window.alert, confirm: window.confirm, prompt: window.prompt };
   window.alert = m => orig.alert.call(window, traducir(String(m))); window.confirm = m => orig.confirm.call(window, traducir(String(m))); window.prompt = (m, v) => orig.prompt.call(window, traducir(String(m)), v);
   recorrer(document.body);

@@ -146,7 +146,10 @@ const __allFeatured = window.gameCatalog.featured();
 // Offline: show games with bots or a solo mode; werewolf bots can't really talk, so it's hidden.
 const __SOLO_GAMES = new Set(window.SOLO_GAMES || []);
 const __OFFLINE_HIDDEN = new Set(['werewolf']);
+// Concurso rápido oculto en español hasta tener un banco de preguntas propio en español (revisión ChatGPT 13:58, E).
+const __OCULTO_ES = new Set(['quizrace']);
 function playable(g) {
+  if ((localStorage.getItem('lang') || 'es') === 'es' && __OCULTO_ES.has(g.id)) return false;
   if (!__isMobileData) return true;
   if (__OFFLINE_HIDDEN.has(g.id)) return false;
   return g.supportsAI !== false || __SOLO_GAMES.has(g.id);
