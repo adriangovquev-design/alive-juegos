@@ -26,7 +26,6 @@ function portada() {
       <button class="tarjeta-modo" data-ir="bankroll" style="--c1:#1a9a4b;--c2:#2f7bff"><span class="deco">📈</span><b>Bankroll</b><span>Sesiones en vivo con cronómetro, gastos, monedas, gráficos, estadísticas por lugar y ciegas, CSV y notas de jugadores.</span></button>
       <button class="tarjeta-modo" data-ir="online" style="--c1:#2fae74;--c2:#6a3fd1"><span class="deco">♠</span><b>Póker online</b><span>Mesa privada con Pedro, Diana o quien quieras. Fichas de juego.</span></button>
       <button class="tarjeta-modo" data-ir="replayer" style="--c1:#e8b23a;--c2:#c94b4b"><span class="deco">▶</span><b>Replayer de manos</b><span>Hold'em y Omaha, bomb pots, doble board y run it twice. Monta, reproduce y comparte; con VPIP, PFR y 3bet de tus rivales.</span></button>
-      ${SUELTO ? '<a class="tarjeta-modo" href="/?lang=${idioma()}" style="--c1:#ff7b3d;--c2:#2f7bff;text-decoration:none;color:inherit"><span class="deco">🎲</span><b>Más juegos</b><span>Parchís, cartas de colores, ajedrez, hundir la flota, dibujar y adivinar y 37 más, con salas privadas por código.</span></a>' : ''}
       <button class="tarjeta-modo" data-ir="calculadoras" style="--c1:#8a5cff;--c2:#ff7b3d"><span class="deco">%</span><b>Calculadoras</b><span>Equity en Hold'em y Omaha (4, 5 y 6 cartas), ICM y pacto Chip-Chop, premios de torneo y varianza.</span></button>
     </div></div>`;
   if (SUELTO) raiz.querySelector('#p-salir').onclick = () => { if (confirm('¿Salir de tu cuenta en este móvil?')) salir(); };
