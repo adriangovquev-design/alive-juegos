@@ -119,7 +119,7 @@
   function cardHtml(c, cls, extraAttrs) {
     var color = CARD_COLORS[c.type] || '#555';
     var name = _t(CARD_NAME_KEYS[c.type]) || c.type;
-    var tip = (window.__ACTIVE_LANG === 'en' ? CARD_TIPS_EN[c.type] : CARD_TIPS_ZH[c.type]) || '';
+    var tip = ((window.__ACTIVE_LANG === 'en' || window.__ACTIVE_LANG === 'es') ? CARD_TIPS_EN[c.type] : CARD_TIPS_ZH[c.type]) || '';
     var titleAttr = tip ? (' title="' + tip.replace(/"/g, '&quot;') + '"') : '';
     return '<div class="' + cls + ' ek-t-' + c.type + '" style="--ek:' + color + '"' + titleAttr + (extraAttrs || '') + '>' +
       '<div class="ek-band">' + name + '</div>' +

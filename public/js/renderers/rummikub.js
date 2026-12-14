@@ -507,7 +507,7 @@ if (ids.length === 0) { showToast(_t('rk_select_tiles_first')); return; }
     }
     var sortBtn = document.getElementById('rkSortBtn');
     if (sortBtn) {
-      var en = window.__ACTIVE_LANG === 'en';
+      var en = (window.__ACTIVE_LANG === 'en' || window.__ACTIVE_LANG === 'es');
       sortBtn.textContent = _t('rk_sort') + ' (' + (_sortByNum ? (en ? 'Num' : '数字') : (en ? 'Color' : '颜色')) + ')';
     }
     if (manipBtn) manipBtn.style.display = (isMyTurn && hasTable) ? '' : 'none';
@@ -537,7 +537,7 @@ if (ids.length === 0) { showToast(_t('rk_select_tiles_first')); return; }
       var baseTxt = (state.requireBreak && state.hasBroken && !state.hasBroken[selfIdx])
         ? _t('rk_break_requirement')
         : _t('rk_turn_prompt');
-      el.textContent = selIds.length > 0 ? (baseTxt + ' · ' + (window.__ACTIVE_LANG === 'en' ? ('Selected ' + selIds.length + ' (' + pts + ' pts)') : ('已选 ' + selIds.length + ' 张 · ' + pts + ' 分'))) : baseTxt;
+      el.textContent = selIds.length > 0 ? (baseTxt + ' · ' + ((window.__ACTIVE_LANG === 'en' || window.__ACTIVE_LANG === 'es') ? ('Selected ' + selIds.length + ' (' + pts + ' pts)') : ('已选 ' + selIds.length + ' 张 · ' + pts + ' 分'))) : baseTxt;
     } else {
       el.textContent = _t('rk_waiting');
     }

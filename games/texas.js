@@ -627,7 +627,7 @@ exports.playerView = function(state, playerIndex) {
     bets: state.bets ? state.bets.slice() : [],
     currentBet: state.currentBet,
     lastRaise: state.lastRaise,
-    sbAmt: state.sbAmt || SMALL_BLIND, bbAmt: state.bbAmt || BIG_BLIND, anteAmt: state.anteAmt || 0, anteTodosAmt: state.anteTodosAmt || 0, straddleAmt: state.straddleAmt || 0, straddlePlayer: state.straddlePlayer ?? null, cash: !!state.cash, nivel: state.nivel || 1, manosParaSubir: state.manosParaSubir || 0,
+    sbAmt: state.sbAmt || SMALL_BLIND, bbAmt: state.bbAmt || BIG_BLIND, anteAmt: state.anteAmt || 0, anteTodosAmt: state.anteTodosAmt || 0, straddleAmt: state.straddleAmt || 0, straddlePlayer: state.straddlePlayer ?? null, cash: !!state.cash, cashStraddle: (opcionesCash(state) || {}).straddle || 0, cashAnte: (opcionesCash(state) || {}).ante || 0, nivel: state.nivel || 1, manosParaSubir: state.manosParaSubir || 0,
     raiseClosed: !!(state.raiseClosed && state.raiseClosed[playerIndex]),
     dealer: state.dealer,
     currentPlayer: state.currentPlayer,

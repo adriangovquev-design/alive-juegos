@@ -20,7 +20,8 @@ test('es-ES por defecto para español y respeta elección guardada', () => {
   assert.equal(es.window.__ACTIVE_LANG, 'es');
   assert.equal(es.document.documentElement.lang, 'es');
   assert.equal(locale('en', 'es-ES').window.__ACTIVE_LANG, 'en');
-  assert.equal(locale(null, 'en-GB').window.__ACTIVE_LANG, 'zh');
+  assert.equal(locale(null, 'en-GB').window.__ACTIVE_LANG, 'es'); // A'LIVE: español por defecto aunque el móvil esté en otro idioma
+  assert.equal(locale('zh', 'es-ES').window.__ACTIVE_LANG, 'zh');
   const paquetes = es.window.__LANG;
   assert.deepEqual(Object.keys(paquetes.es).sort(), Object.keys(paquetes.en).sort());
   assert.deepEqual(Object.keys(paquetes.es.catalog).sort(), Object.keys(paquetes.en.catalog).sort());
@@ -28,8 +29,8 @@ test('es-ES por defecto para español y respeta elección guardada', () => {
     if (typeof v === 'string') assert.deepEqual(marcadores(paquetes.es[k]), marcadores(v), k);
   }
   assert.equal(paquetes.es.create_room, 'Crear sala');
-  for (const [k,n] of Object.entries({uno:'Uno de cartas',monopoly:'Juego de propiedades',
-    rummikub:'Fichas numéricas','exploding-kittens':'Gatitos explosivos'}))
+  for (const [k,n] of Object.entries({uno:'Cartas de colores',monopoly:'Juego de propiedades',
+    rummikub:'Rummy de fichas','exploding-kittens':'Gatitos explosivos',flightchess:'Parchís',battleship:'Hundir la flota'}))
     assert.equal(paquetes.es.catalog[k].name, n);
 });
 

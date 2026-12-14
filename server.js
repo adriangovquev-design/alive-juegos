@@ -108,6 +108,8 @@ app.use(compression({
 }));
 // Static assets: keep no-cache for HTML shells (so clients pick up new JS/CSS),
 // but allow short caching of versioned/hashed assets if added later.
+// A'LIVE: cartera de ¥ de juego, entrada con PIN y el póker en /poquer/ (alive/servidor.js)
+require('./alive/servidor').montarAlive(app).catch(e => console.error('[alive] no se pudo montar la cartera:', e));
 app.use(express.static(path.join(__dirname, 'public'), {
   etag: true,
   lastModified: true,
@@ -1175,6 +1177,11 @@ const mismoNivel = (a, b) => a && b && a.sb === b.sb && a.bb === b.bb && a.strad
 // Abona en la cartera lo que el jugador tenga (reintentos; el ticket solo se cobra una vez en la cartera).
 async function cobrarCash(ticketId, importe, intento = 0) {
   const base = String(process.env.ALIVE_URL || '').replace(/\/$/, '');
+  if (!base && globalThis.aliveCobro) { // cartera en este mismo servidor
+    try { const r = await globalThis.aliveCobro(ticketId, importe); if (r.status >= 500) throw new Error('HTTP ' + r.status); if (r.status >= 400) console.error('[cash] cobro rechazado', ticketId, r.status, r.d); }
+    catch (e) { if (intento < 5) setTimeout(() => cobrarCash(ticketId, importe, intento + 1), 1000 * 2 ** intento); else console.error('[cash] cobro perdido (lo cierra el administrador):', ticketId, importe, e && e.message); }
+    return;
+  }
   if (!base) { console.error('[cash] sin ALIVE_URL: no se puede cobrar', ticketId, importe); return; }
   try {
     const r = await fetch(base + '/api/cartera/cobro', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ticket: ticketId, importe, firma: hmacCash(['cobro', ticketId, importe].join('|')) }) });

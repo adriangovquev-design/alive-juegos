@@ -14,7 +14,7 @@
     ]
   },
   "tictactoe": {
-    "name": "Tic Tac Toe",
+    "name": "Tres en raya",
     "subtitle": "Tres seguidos, el partido más rápido",
     "description": "Un rápido duelo de calentamiento para dos jugadores.",
     "players": "2 Jugadores",
@@ -26,7 +26,7 @@
     ]
   },
   "gomoku": {
-    "name": "Gomoku",
+    "name": "Cinco en raya (Gomoku)",
     "subtitle": "Estrategia 15-15, cinco seguidas",
     "description": "Un duelo clásico más profundo de la piedra.",
     "players": "2 Jugadores",
@@ -50,7 +50,7 @@
     ]
   },
   "uno": {
-    "name": "Uno de cartas",
+    "name": "Cartas de colores",
     "subtitle": "Partido de color, una carta lo gana todo",
     "description": "Fácil de aprender, perfecto para una animada mesa de fiesta.",
     "players": "2-6 Jugadores",
@@ -86,7 +86,7 @@
     ]
   },
   "rummikub": {
-    "name": "Fichas numéricas",
+    "name": "Rummy de fichas",
     "subtitle": "Corre y grupos, combos satisfactorios",
     "description": "Coloca las baldosas en conjuntos y carreras. Juego de mesa adictivo.",
     "players": "2-4 Jugadores",
@@ -110,7 +110,7 @@
     ]
   },
   "twentyfour": {
-    "name": "24 Juego",
+    "name": "El 24",
     "subtitle": "Cuatro números, carrera a 24",
     "description": "Carreras aritmética de fuego rápido perfectas para un grupo.",
     "players": "2-6 Jugadores",
@@ -122,7 +122,7 @@
     ]
   },
   "minesweeper": {
-    "name": "Carrera de minaweeper",
+    "name": "Buscaminas",
     "subtitle": "La misma tabla, la primera en despejar victorias",
     "description": "Carrera en un campo minado idéntico. Un error y estás fuera.",
     "players": "1-6 Jugadores",
@@ -134,7 +134,7 @@
     ]
   },
   "numberbomb": {
-    "name": "Bomba de Número",
+    "name": "Número bomba",
     "subtitle": "Estrecha el campo, no golpees la bomba.",
     "description": "El juego más fácil para enganchar a todo el mundo en números de adivinanza.",
     "players": "2-10 jugadores",
@@ -146,7 +146,7 @@
     ]
   },
   "oldmaid": {
-    "name": "Vieja doncella",
+    "name": "La mona",
     "subtitle": "Parejas de partido, esquivar al fantasma",
     "description": "Un juego de cartas ligeras perfecto para relajarse con amigos.",
     "players": "2-6 Jugadores",
@@ -158,7 +158,7 @@
     ]
   },
   "liarsbar": {
-    "name": "Barra mentirosa",
+    "name": "Bar de mentirosos",
     "subtitle": "Bluff, llama, sobreviva",
     "description": "Medio farol, medio social, pura guerra psicológica.",
     "players": "2-6 Jugadores",
@@ -170,7 +170,7 @@
     ]
   },
   "bigtwo": {
-    "name": "Los dos grandes",
+    "name": "Big Two",
     "subtitle": "Sube la escalera, vacíe la mano.",
     "description": "Afilado juego de cartas de escalada tradicional.",
     "players": "3-4 Jugadores",
@@ -206,7 +206,7 @@
     ]
   },
   "flightchess": {
-    "name": "Vuelo Chess (Ludo)",
+    "name": "Parchís",
     "subtitle": "Roda, vuela, corre a casa",
     "description": "Casual juego de mesa de carreras para la familia.",
     "players": "2-4 Jugadores",
@@ -254,7 +254,7 @@
     ]
   },
   "checkers": {
-    "name": "Marcasadoras",
+    "name": "Damas",
     "subtitle": "Capturan capturas forzadas, promoción del rey",
     "description": "8.8 calados con reglas de salto múltiples y rey.",
     "players": "2",
@@ -314,7 +314,7 @@
     ]
   },
   "suikabattle": {
-    "name": "Batalla de Suika",
+    "name": "Sandías (Suika)",
     "subtitle": "Gote, fusiona, crece",
     "description": "La física de la fruta. Mezcla las mismas frutas y corre a tus rivales.",
     "players": "1-4 Jugadores",
@@ -326,7 +326,7 @@
     ]
   },
   "sheeptile": {
-    "name": "Tiro de ovejas",
+    "name": "Ovejas (parejas de fichas)",
     "subtitle": "Partido tres, despeja la pila",
     "description": "Coinciendo de baldosas. Cárgalo solo, o antes de que lo hagan sus oponentes.",
     "players": "1-6 Jugadores",
@@ -350,7 +350,7 @@
     ]
   },
   "battleship": {
-    "name": "Buque de batalla",
+    "name": "Hundir la flota",
     "subtitle": "Desplegar, cazar, hundir la flota",
     "description": "Estrategia naval de dos jugadores clásicos en una cuadrícula de 10o10. Esconde sus naves y caza la suya.",
     "players": "2 Jugadores",
@@ -374,7 +374,7 @@
     ]
   },
   "truthdare": {
-    "name": "Verdad o atrevimiento",
+    "name": "Verdad o reto",
     "subtitle": "Elige una carta, rompe el hielo.",
     "description": "Múltiples de cubiertas temáticas. Rompe hielo de fiesta esencial.",
     "players": "2-10 jugadores",
@@ -386,7 +386,7 @@
     ]
   },
   "sanguo": {
-    "name": "Ahogamiento de tres reinos",
+    "name": "Tres reinos",
     "subtitle": "Señor, leales, rebeldes y espía",
     "description": "Un juego de cartas de identidad de 4 a 8 jugadores: jugar Slash y Dodge, use trucos y equipos, 12 generales con sus propias habilidades.",
     "players": "4-8 jugadores",
@@ -399,7 +399,7 @@
     ]
   },
   "werewolf": {
-    "name": "Lobo loco",
+    "name": "Hombres lobo",
     "subtitle": "Su teléfono es el moderador",
     "description": "Color clásico vidente, bruja, cazador e idiota para 6 a 12 jugadores. Las acciones nocturnas y los votos ocurren por teléfono.",
     "players": "6-12 jugadores",
@@ -411,7 +411,7 @@
     ]
   },
   "quizrace": {
-    "name": "Rápido concurso",
+    "name": "Concurso rápido",
     "subtitle": "Rápida carrera trivia de 4-elegos",
     "description": "Todos responden preguntas trivias de 4 decisiones simultáneamente. Las respuestas más rápidas puntúan más, y las últimas 3 preguntas otorgan dobles puntos.",
     "players": "1-8 Jugadores",
@@ -423,7 +423,7 @@
     ]
   },
   "undercover": {
-    "name": "Quién es el encubierto",
+    "name": "¿Quién es el infiltrado?",
     "subtitle": "Palabras similares, papeles ocultos",
     "description": "Los civiles comparten una palabra, los encubiertos tienen una palabra similar, y el blanco no recibe ninguno. Describir y votar para encontrar el encubierto.",
     "players": "4-10 jugadores",
@@ -436,7 +436,7 @@
     ]
   },
   "paodekuai": {
-    "name": "Corre rápido",
+    "name": "Corre que te pillo (Paodekuai)",
     "subtitle": "Dieciséis tarjetas, la primera gana",
     "description": "Un juego de escalada de 3 jugadores: bombas pagan en el lugar, y los asientos de IA pueden llenar la mesa.",
     "players": "2-3 jugadores",
@@ -461,7 +461,7 @@
     ]
   },
   "liarsdice": {
-    "name": "Dices mentirosas",
+    "name": "Dados mentirosos",
     "subtitle": "Puja en dados ocultos y llama a los farols",
     "description": "Roban dados ocultos, elevan la oferta de la mesa o desafía un farol, y mantienen al menos una muerte para ganar.",
     "players": "2-6 jugadores",
@@ -473,7 +473,7 @@
     ]
   },
   "pool": {
-    "name": "Pool",
+    "name": "Billar",
     "subtitle": "Chino de 8 bolas o billar, con giro",
     "description": "Billares de dos jugadores: Chino de 8 bolas o snooker, con físico de cojín real, giro y un oponente de IA.",
     "players": "2 Jugadores",

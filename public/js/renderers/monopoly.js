@@ -65,7 +65,8 @@
     return (r * 0.299 + g * 0.587 + b * 0.114) > 156 ? '#2d2114' : '#fffdf7';
   }
   function nameOf(i) { return (window._players && window._players[i]) ? window._players[i].name : _t('mp_player') + ' ' + (i + 1); }
-  function spName(sp) { return (window.__ACTIVE_LANG === 'en' && sp && sp.nameEn) ? sp.nameEn : (sp ? sp.name : ''); }
+  var NOMBRES_ES = {"廉租房": "Teruel", "旧街道": "Soria", "东方路": "Cuenca", "南京路": "Zamora", "淮海路": "Ávila", "龙华寺": "Cáceres", "新天地": "Lugo", "外滩": "Toledo", "豫园": "Granada", "城隍庙": "Córdoba", "人民广场": "Sevilla", "环球港": "Málaga", "徐汇滨江": "Bilbao", "陆家嘴": "Valencia", "浦东机场": "Barcelona", "迪士尼": "Madrid", "北站": "Estación Norte", "南站": "Estación Sur", "东站": "Estación Este", "西站": "Estación Oeste", "所得税": "Impuesto sobre la renta", "电力公司": "Compañía eléctrica"}; // A'LIVE: casillas en español
+  function spName(sp) { if (sp && window.__ACTIVE_LANG === 'es' && NOMBRES_ES[sp.name]) return NOMBRES_ES[sp.name]; return ((window.__ACTIVE_LANG === 'en' || window.__ACTIVE_LANG === 'es') && sp && sp.nameEn) ? sp.nameEn : (sp ? sp.name : ''); }
 
   // ---------- 布局 ----------
   function computeSize() {
@@ -807,7 +808,7 @@
 
   function cardTextOf(card) {
     if (!card) return '';
-    return (window.__ACTIVE_LANG === 'en' && card.textEn) ? card.textEn : (card.text || '');
+    return ((window.__ACTIVE_LANG === 'en' || window.__ACTIVE_LANG === 'es') && card.textEn) ? card.textEn : (card.text || '');
   }
   function cardSignature(st) {
     if (!st.lastCard) return '';
@@ -927,7 +928,7 @@
 
     if (taxChanged) {
       var tx = st.lastTax;
-      var spLabel = (window.__ACTIVE_LANG === 'en' && tx.nameEn) ? tx.nameEn : (tx.name || '');
+      var spLabel = (window.__ACTIVE_LANG === 'es' && NOMBRES_ES[tx.name]) || (((window.__ACTIVE_LANG === 'en' || window.__ACTIVE_LANG === 'es') && tx.nameEn) ? tx.nameEn : (tx.name || ''));
       var actorLabel = tx.player === playerIndex ? _t('mp_you') : nameOf(tx.player);
       evs.push({
         type: 'popcard',
@@ -1387,7 +1388,7 @@
   // 限时赛：显示 第 x/y 轮；因轮数上限结束时列出各人资产
   function buildRoundInfo(st) {
     if (!st.round) return null;
-    var en = window.__ACTIVE_LANG === 'en';
+    var en = (window.__ACTIVE_LANG === 'en' || window.__ACTIVE_LANG === 'es');
     var el = document.createElement('div');
     el.style.cssText = 'font-size:12px;color:var(--text-muted);';
     var txt = st.roundLimit

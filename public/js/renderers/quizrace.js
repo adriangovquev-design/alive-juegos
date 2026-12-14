@@ -1005,7 +1005,7 @@ window.Renderers['quizrace'] = (() => {
   }
 
   function currentLang() {
-    if (window.__ACTIVE_LANG === 'en') return 'en';
+    if ((window.__ACTIVE_LANG === 'en' || window.__ACTIVE_LANG === 'es')) return 'en';
     if (window.I18N && window.I18N.lang === 'en') return 'en';
     try {
       if (typeof localStorage !== 'undefined' && localStorage.getItem('lang') === 'en') return 'en';
