@@ -396,6 +396,10 @@ const fallosPorIp = new Map(); let global = { n: 0, t: Date.now() };
 const saltosProxy = () => { const n = parseInt(process.env.PROXIES_DE_CONFIANZA || '0', 10); return Number.isInteger(n) && n > 0 ? n : 0; };
 function ipDe(req) {
   const directa = String((req && req.socket && req.socket.remoteAddress) || '?');
+  // Render va detrás de Cloudflare: la IP real del jugador la da su cabecera True-Client-IP (no la puede falsear el
+  // cliente). Con IP_CABECERA=true-client-ip se usa esa; si falta, se cae a lo de abajo.
+  const cab = String(process.env.IP_CABECERA || '').toLowerCase();
+  if (cab && req && req.headers && req.headers[cab]) return String(req.headers[cab]).split(',')[0].trim();
   const n = saltosProxy(); if (!n) return directa;
   const xf = req && req.headers && req.headers['x-forwarded-for'];
   const cadena = String(xf || '').split(',').map(s => s.trim()).filter(Boolean);
