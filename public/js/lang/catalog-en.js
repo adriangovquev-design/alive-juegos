@@ -30,7 +30,7 @@
       tags: ['Deduction', 'Mind Games'],
     },
     uno: {
-      name: 'UNO',
+      name: 'Colour Cards',
       subtitle: 'Color match, one card wins it all',
       description: 'Easy to learn, perfect for a lively party table.',
       players: '2-6 Players',
@@ -57,7 +57,7 @@
       tags: ['Fun', 'Reversals'],
     },
     rummikub: {
-      name: 'Rummikub',
+      name: 'Tile Rummy',
       subtitle: 'Runs and groups, satisfying combos',
       description: 'Arrange tiles into sets and runs. Addictive table play.',
       players: '2-4 Players',
@@ -228,7 +228,7 @@
       tags: ['Territory', 'Short'],
     },
     monopoly: {
-      name: 'Monopoly',
+      name: 'Property Game',
       subtitle: 'Buy, build, bankrupt',
       description: 'Buy properties, build houses, and drive your rivals into bankruptcy.',
       players: '2-6 Players',

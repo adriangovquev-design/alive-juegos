@@ -3,11 +3,11 @@
   window.__LANG.es.catalog = {
   "2048": {
     "name": "2048",
-    "subtitle": "Deslizante y fusión, primero a 2048 gana",
-    "description": "La misma tabla de salida de carrera para llegar a 2048.",
-    "players": "2-4 Jugadores",
+    "subtitle": "Desliza y suma: gana el primero en llegar a 2048",
+    "description": "Todos empiezan con el mismo tablero; carrera a ver quién llega antes a 2048.",
+    "players": "2-4 jugadores",
     "duration": "5 min",
-    "category": "Puzzle",
+    "category": "Puzle",
     "tags": [
       "Números",
       "Multijugador"
@@ -15,11 +15,11 @@
   },
   "tictactoe": {
     "name": "Tres en raya",
-    "subtitle": "Tres seguidos, el partido más rápido",
-    "description": "Un rápido duelo de calentamiento para dos jugadores.",
-    "players": "2 Jugadores",
+    "subtitle": "Tres en línea, la partida más rápida",
+    "description": "Un duelo rápido para dos, ideal para calentar.",
+    "players": "2 jugadores",
     "duration": "1 min",
-    "category": "Juegos de Junta",
+    "category": "Juegos de mesa",
     "tags": [
       "Rápido",
       "Principiante Amífica"
@@ -27,11 +27,11 @@
   },
   "gomoku": {
     "name": "Cinco en raya (Gomoku)",
-    "subtitle": "Estrategia 15-15, cinco seguidas",
-    "description": "Un duelo clásico más profundo de la piedra.",
-    "players": "2 Jugadores",
+    "subtitle": "Tablero de 15×15: gana quien haga cinco en línea",
+    "description": "Un duelo clásico de piedras, más profundo de lo que parece.",
+    "players": "2 jugadores",
     "duration": "5 min",
-    "category": "Juegos de Junta",
+    "category": "Juegos de mesa",
     "tags": [
       "Estrategia",
       "Duelo"
@@ -39,11 +39,11 @@
   },
   "davinci": {
     "name": "Código Davinci",
-    "subtitle": "Deduce y farxias a tu paso",
-    "description": "Las baldosas ocultas de los oponentes de Infern por número y color.",
-    "players": "2-6 Jugadores",
-    "duration": "15 minutos",
-    "category": "Tarjetas y Azulejos",
+    "subtitle": "Deduce y adivina las fichas del rival",
+    "description": "Adivina las fichas ocultas de los rivales por su número y su color.",
+    "players": "2-6 jugadores",
+    "duration": "15 min",
+    "category": "Cartas y fichas",
     "tags": [
       "Deducción",
       "Juegos mentales"
@@ -51,10 +51,10 @@
   },
   "uno": {
     "name": "Cartas de colores",
-    "subtitle": "Partido de color, una carta lo gana todo",
-    "description": "Fácil de aprender, perfecto para una animada mesa de fiesta.",
-    "players": "2-6 Jugadores",
-    "duration": "10 minutos",
+    "subtitle": "Juega por color o número; la última carta lo decide",
+    "description": "Fácil de aprender, perfecto para una partida animada.",
+    "players": "2-6 jugadores",
+    "duration": "10 min",
     "category": "Fiesta",
     "tags": [
       "Clásico",
@@ -63,11 +63,11 @@
   },
   "doudizhu": {
     "name": "Dou Dizhu",
-    "subtitle": "Oferta por casero, lucha por la victoria",
-    "description": "Juegos de escalada Classic 3 jugadores. AI se llena en cualquier momento.",
-    "players": "2-3 Jugadores",
-    "duration": "10 minutos",
-    "category": "Tarjetas y Azulejos",
+    "subtitle": "Puja por ser el terrateniente y lucha por ganar",
+    "description": "Clásico juego de cartas chino para 3. La máquina ocupa los huecos cuando haga falta.",
+    "players": "2-3 jugadores",
+    "duration": "10 min",
+    "category": "Cartas y fichas",
     "tags": [
       "Clásico",
       "3-Player"
@@ -75,10 +75,10 @@
   },
   "exploding-kittens": {
     "name": "Gatitos explosivos",
-    "subtitle": "Dibujo, desactiva, sobreviva",
-    "description": "Un juego de la suerte y cartas de artículo de fiesta ligera.",
-    "players": "2-6 Jugadores",
-    "duration": "15 minutos",
+    "subtitle": "Roba, desactiva y sobrevive",
+    "description": "Juego de cartas de suerte y estrategia, ligero y de risas.",
+    "players": "2-6 jugadores",
+    "duration": "15 min",
     "category": "Fiesta",
     "tags": [
       "Divertido",
@@ -87,11 +87,11 @@
   },
   "rummikub": {
     "name": "Rummy de fichas",
-    "subtitle": "Corre y grupos, combos satisfactorios",
-    "description": "Coloca las baldosas en conjuntos y carreras. Juego de mesa adictivo.",
-    "players": "2-4 Jugadores",
-    "duration": "15 minutos",
-    "category": "Tarjetas y Azulejos",
+    "subtitle": "Escaleras y grupos de fichas",
+    "description": "Coloca las fichas en grupos y escaleras. Muy adictivo.",
+    "players": "2-4 jugadores",
+    "duration": "15 min",
+    "category": "Cartas y fichas",
     "tags": [
       "Combos",
       "Replayable"
@@ -99,11 +99,11 @@
   },
   "sudoku": {
     "name": "Sudoku",
-    "subtitle": "El mismo rompecabezas, el primero en terminar las victorias",
-    "description": "Carrera para llenar todos los espacios en blanco en el mismo rompecabezas.",
-    "players": "2-4 Jugadores",
+    "subtitle": "El mismo sudoku para todos: gana quien acabe antes",
+    "description": "Carrera para rellenar todas las casillas del mismo sudoku.",
+    "players": "2-4 jugadores",
     "duration": "5 min",
-    "category": "Puzzle",
+    "category": "Puzle",
     "tags": [
       "Lógica",
       "Multijugador"
@@ -111,11 +111,11 @@
   },
   "twentyfour": {
     "name": "El 24",
-    "subtitle": "Cuatro números, carrera a 24",
-    "description": "Carreras aritmética de fuego rápido perfectas para un grupo.",
-    "players": "2-6 Jugadores",
+    "subtitle": "Cuatro números: llega a 24 el primero",
+    "description": "Cálculo mental rápido, perfecto para jugar en grupo.",
+    "players": "2-6 jugadores",
     "duration": "5 min",
-    "category": "Puzzle",
+    "category": "Puzle",
     "tags": [
       "Matemáticas",
       "Multijugador"
@@ -123,11 +123,11 @@
   },
   "minesweeper": {
     "name": "Buscaminas",
-    "subtitle": "La misma tabla, la primera en despejar victorias",
-    "description": "Carrera en un campo minado idéntico. Un error y estás fuera.",
-    "players": "1-6 Jugadores",
+    "subtitle": "El mismo campo para todos: gana quien lo despeje antes",
+    "description": "Carrera en un campo de minas idéntico. Un fallo y estás fuera.",
+    "players": "1-6 jugadores",
     "duration": "5 min",
-    "category": "Puzzle",
+    "category": "Puzle",
     "tags": [
       "Vela",
       "Observación"
@@ -135,10 +135,10 @@
   },
   "numberbomb": {
     "name": "Número bomba",
-    "subtitle": "Estrecha el campo, no golpees la bomba.",
-    "description": "El juego más fácil para enganchar a todo el mundo en números de adivinanza.",
+    "subtitle": "Acorta el rango y no toques la bomba",
+    "description": "El juego más fácil para que todos se animen: adivina números.",
     "players": "2-10 jugadores",
-    "duration": "10 minutos",
+    "duration": "10 min",
     "category": "Fiesta",
     "tags": [
       "Social",
@@ -147,10 +147,10 @@
   },
   "oldmaid": {
     "name": "La mona",
-    "subtitle": "Parejas de partido, esquivar al fantasma",
-    "description": "Un juego de cartas ligeras perfecto para relajarse con amigos.",
-    "players": "2-6 Jugadores",
-    "duration": "15 minutos",
+    "subtitle": "Haz parejas y que no te toque la mona",
+    "description": "Juego de cartas ligero, perfecto para relajarse con amigos.",
+    "players": "2-6 jugadores",
+    "duration": "15 min",
     "category": "Fiesta",
     "tags": [
       "Casual",
@@ -159,11 +159,11 @@
   },
   "liarsbar": {
     "name": "Bar de mentirosos",
-    "subtitle": "Bluff, llama, sobreviva",
-    "description": "Medio farol, medio social, pura guerra psicológica.",
-    "players": "2-6 Jugadores",
-    "duration": "15 minutos",
-    "category": "Tarjetas y Azulejos",
+    "subtitle": "Farolea, desafía y sobrevive",
+    "description": "Mitad farol, mitad juego social: pura guerra psicológica.",
+    "players": "2-6 jugadores",
+    "duration": "15 min",
+    "category": "Cartas y fichas",
     "tags": [
       "Psicología",
       "Bluff"
@@ -171,11 +171,11 @@
   },
   "bigtwo": {
     "name": "Big Two",
-    "subtitle": "Sube la escalera, vacíe la mano.",
-    "description": "Afilado juego de cartas de escalada tradicional.",
-    "players": "3-4 Jugadores",
-    "duration": "10 minutos",
-    "category": "Tarjetas y Azulejos",
+    "subtitle": "Ve subiendo jugadas y vacía la mano",
+    "description": "Juego de cartas tradicional de ir subiendo, rápido y con picante.",
+    "players": "3-4 jugadores",
+    "duration": "10 min",
+    "category": "Cartas y fichas",
     "tags": [
       "Escalada",
       "Tradicional"
@@ -183,11 +183,11 @@
   },
   "mahjong-sichuan": {
     "name": "Mahjong",
-    "subtitle": "Sichuan Sangre / Cantonés",
-    "description": "Tesoro nacional - batalla de sangre de Sichuan o estilo pollo cantones.",
-    "players": "2-4 Jugadores",
-    "duration": "20 minutos",
-    "category": "Tarjetas y Azulejos",
+    "subtitle": "Estilo Sichuan o cantonés",
+    "description": "El juego clásico chino, en estilo Sichuan o cantonés.",
+    "players": "2-4 jugadores",
+    "duration": "20 min",
+    "category": "Cartas y fichas",
     "tags": [
       "Mahjong",
       "Estrategia"
@@ -195,11 +195,11 @@
   },
   "texas": {
     "name": "Texas Hold'em",
-    "subtitle": "Apuesto, lee, gira las tablas",
-    "description": "El ambiente perfecto de la noche de póquer.",
+    "subtitle": "Apuesta, lee al rival y dale la vuelta",
+    "description": "El ambiente de una buena noche de póker.",
     "players": "2-8 jugadores",
-    "duration": "20 minutos",
-    "category": "Tarjetas y Azulejos",
+    "duration": "20 min",
+    "category": "Cartas y fichas",
     "tags": [
       "Chips",
       "Bluff"
@@ -207,10 +207,10 @@
   },
   "flightchess": {
     "name": "Parchís",
-    "subtitle": "Roda, vuela, corre a casa",
-    "description": "Casual juego de mesa de carreras para la familia.",
-    "players": "2-4 Jugadores",
-    "duration": "10 minutos",
+    "subtitle": "Tira el dado, avanza y llega a casa",
+    "description": "Juego de carreras de fichas para toda la familia.",
+    "players": "2-4 jugadores",
+    "duration": "10 min",
     "category": "Fiesta",
     "tags": [
       "Familia",
@@ -219,11 +219,11 @@
   },
   "snakebattle": {
     "name": "Batalla de serpientes",
-    "subtitle": "Sobrevive la arena, no te estrelles.",
-    "description": "Combate de serpientes en tiempo real más arcade que juego de mesa.",
-    "players": "2-6 Jugadores",
+    "subtitle": "Sobrevive en la arena sin chocar",
+    "description": "Combate de serpientes en tiempo real, más arcade que juego de mesa.",
+    "players": "2-6 jugadores",
     "duration": "5 min",
-    "category": "En el tiempo real",
+    "category": "En tiempo real",
     "tags": [
       "Arcade",
       "Rápido"
@@ -231,11 +231,11 @@
   },
   "chinesechess": {
     "name": "Ajedrez chino",
-    "subtitle": "Tablero de grano de madera, juego constante",
-    "description": "Un juego de estrategia abstracto profundo para partidos inmersivos.",
-    "players": "2 Jugadores",
-    "duration": "20 minutos",
-    "category": "Juegos de Junta",
+    "subtitle": "Tablero de madera, partida tranquila",
+    "description": "Juego de estrategia profundo para partidas largas.",
+    "players": "2 jugadores",
+    "duration": "20 min",
+    "category": "Juegos de mesa",
     "tags": [
       "En lo profundo",
       "Tradicional"
@@ -243,11 +243,11 @@
   },
   "chess": {
     "name": "Ajedrez",
-    "subtitle": "Duelo clásico, en el casting y en el pasillo",
-    "description": "FIDE-rules completas de ajedrez de dos jugadores.",
+    "subtitle": "Duelo clásico, con enroque y captura al paso",
+    "description": "Ajedrez completo para dos, con las reglas oficiales de la FIDE.",
     "players": "2",
-    "duration": "15 minutos",
-    "category": "Juegos de Junta",
+    "duration": "15 min",
+    "category": "Juegos de mesa",
     "tags": [
       "En lo profundo",
       "Clásico"
@@ -255,11 +255,11 @@
   },
   "checkers": {
     "name": "Damas",
-    "subtitle": "Capturan capturas forzadas, promoción del rey",
-    "description": "8.8 calados con reglas de salto múltiples y rey.",
+    "subtitle": "Comer es obligatorio; corona a tus damas",
+    "description": "Damas en tablero de 8×8 con saltos múltiples y coronación.",
     "players": "2",
-    "duration": "10 minutos",
-    "category": "Juegos de Junta",
+    "duration": "10 min",
+    "category": "Juegos de mesa",
     "tags": [
       "Clásico",
       "Fácil"
@@ -267,11 +267,11 @@
   },
   "connect4": {
     "name": "Conectar cuatro",
-    "subtitle": "Cae la gravedad, cuatro seguidas",
-    "description": "7-6 ajedrez por gravedad, diversión para todas las edades.",
+    "subtitle": "Deja caer fichas y haz cuatro en línea",
+    "description": "Tablero de 7×6 con gravedad, divertido a cualquier edad.",
     "players": "2",
     "duration": "5 min",
-    "category": "Juegos de Junta",
+    "category": "Juegos de mesa",
     "tags": [
       "Familia",
       "Rápido"
@@ -279,11 +279,11 @@
   },
   "reversi": {
     "name": "Reversi",
-    "subtitle": "Voltear y capturar, la mayoría de las piezas ganan",
-    "description": "8-8 Otelo con IA heurística de esquina.",
+    "subtitle": "Da la vuelta a las fichas: gana quien tenga más",
+    "description": "Reversi (Otelo) de 8×8, con una máquina que sabe jugar las esquinas.",
     "players": "2",
-    "duration": "10 minutos",
-    "category": "Juegos de Junta",
+    "duration": "10 min",
+    "category": "Juegos de mesa",
     "tags": [
       "Estrategia",
       "Reversación"
@@ -291,11 +291,11 @@
   },
   "go9": {
     "name": "Go 9x9",
-    "subtitle": "Juego corto, movimientos afilados",
-    "description": "Un ir más rápido en una tabla de 9o9. Ideal para jugar en línea.",
-    "players": "2 Jugadores",
-    "duration": "15 minutos",
-    "category": "Juegos de Junta",
+    "subtitle": "Partida corta, jugadas afiladas",
+    "description": "Go más rápido, en tablero de 9×9. Ideal para jugar a distancia.",
+    "players": "2 jugadores",
+    "duration": "15 min",
+    "category": "Juegos de mesa",
     "tags": [
       "Territorio",
       "Corto"
@@ -303,10 +303,10 @@
   },
   "monopoly": {
     "name": "Juego de propiedades",
-    "subtitle": "Comprar, construir, en bancarrota",
-    "description": "Compra propiedades, construye casas y lleva a tus rivales a la bancarrota.",
-    "players": "2-6 Jugadores",
-    "duration": "20 minutos",
+    "subtitle": "Compra, construye y arruina al rival",
+    "description": "Compra propiedades, construye casas y lleva a tus rivales a la quiebra.",
+    "players": "2-6 jugadores",
+    "duration": "20 min",
     "category": "Fiesta",
     "tags": [
       "Economía",
@@ -315,11 +315,11 @@
   },
   "suikabattle": {
     "name": "Sandías (Suika)",
-    "subtitle": "Gote, fusiona, crece",
-    "description": "La física de la fruta. Mezcla las mismas frutas y corre a tus rivales.",
-    "players": "1-4 Jugadores",
-    "duration": "10 minutos",
-    "category": "En el tiempo real",
+    "subtitle": "Suelta, junta y haz crecer las frutas",
+    "description": "Física de frutas: junta frutas iguales y gana a tus rivales.",
+    "players": "1-4 jugadores",
+    "duration": "10 min",
+    "category": "En tiempo real",
     "tags": [
       "Física",
       "Satisfacción"
@@ -327,11 +327,11 @@
   },
   "sheeptile": {
     "name": "Ovejas (parejas de fichas)",
-    "subtitle": "Partido tres, despeja la pila",
-    "description": "Coinciendo de baldosas. Cárgalo solo, o antes de que lo hagan sus oponentes.",
-    "players": "1-6 Jugadores",
-    "duration": "10 minutos",
-    "category": "Puzzle",
+    "subtitle": "Junta tres iguales y vacía el montón",
+    "description": "Juego de emparejar fichas: despéjalo tú solo o antes que tus rivales.",
+    "players": "1-6 jugadores",
+    "duration": "10 min",
+    "category": "Puzle",
     "tags": [
       "Coinado",
       "Apilando"
@@ -339,10 +339,10 @@
   },
   "drawguess": {
     "name": "Dibujar y adivinar",
-    "subtitle": "Dibuja, pasa, ríete.",
-    "description": "Un juego de dibujo al estilo telefónico. Cuanto peor sea el dibujo, mejor es la risa.",
+    "subtitle": "Dibuja, pasa y ríete",
+    "description": "Juego de dibujar y adivinar. Cuanto peor el dibujo, más risas.",
     "players": "2-8 jugadores",
-    "duration": "15 minutos",
+    "duration": "15 min",
     "category": "Fiesta",
     "tags": [
       "Social",
@@ -351,11 +351,11 @@
   },
   "battleship": {
     "name": "Hundir la flota",
-    "subtitle": "Desplegar, cazar, hundir la flota",
-    "description": "Estrategia naval de dos jugadores clásicos en una cuadrícula de 10o10. Esconde sus naves y caza la suya.",
-    "players": "2 Jugadores",
-    "duration": "15 minutos",
-    "category": "Juegos de Junta",
+    "subtitle": "Coloca tus barcos, búscalos y húndelos",
+    "description": "Estrategia naval para dos en un tablero de 10×10. Esconde tus barcos y caza los del rival.",
+    "players": "2 jugadores",
+    "duration": "15 min",
+    "category": "Juegos de mesa",
     "tags": [
       "Estrategia",
       "Duelo"
@@ -363,11 +363,11 @@
   },
   "hearts": {
     "name": "Corazones",
-    "subtitle": "Evitar puntos, disparar a la luna",
-    "description": "Clásico toma de truco de 4 jugadores. Corazones = 1pt, Reina de las Espadas = 13pts.",
-    "players": "4 Jugadores",
-    "duration": "20 minutos",
-    "category": "Tarjetas y Azulejos",
+    "subtitle": "Evita los puntos… o llévatelos todos",
+    "description": "Clásico de bazas para 4: cada corazón vale 1 punto y la reina de picas, 13.",
+    "players": "4 jugadores",
+    "duration": "20 min",
+    "category": "Cartas y fichas",
     "tags": [
       "Trick-toma de trucos",
       "Estrategia"
@@ -375,10 +375,10 @@
   },
   "truthdare": {
     "name": "Verdad o reto",
-    "subtitle": "Elige una carta, rompe el hielo.",
-    "description": "Múltiples de cubiertas temáticas. Rompe hielo de fiesta esencial.",
+    "subtitle": "Saca una carta y rompe el hielo",
+    "description": "Varias barajas por temas: imprescindible para animar la fiesta.",
     "players": "2-10 jugadores",
-    "duration": "15 minutos",
+    "duration": "15 min",
     "category": "Fiesta",
     "tags": [
       "Social",
@@ -387,11 +387,11 @@
   },
   "sanguo": {
     "name": "Tres reinos",
-    "subtitle": "Señor, leales, rebeldes y espía",
-    "description": "Un juego de cartas de identidad de 4 a 8 jugadores: jugar Slash y Dodge, use trucos y equipos, 12 generales con sus propias habilidades.",
+    "subtitle": "Señor, leales, rebeldes y traidor",
+    "description": "Juego de cartas de roles ocultos para 4 a 8: ataques, esquivas, trucos y equipo, con 12 generales con habilidades propias.",
     "players": "4-8 jugadores",
-    "duration": "30 minutos",
-    "category": "Tarjetas y Azulejos",
+    "duration": "30 min",
+    "category": "Cartas y fichas",
     "tags": [
       "Papeles ocultos",
       "Tarjetas",
@@ -400,10 +400,10 @@
   },
   "werewolf": {
     "name": "Hombres lobo",
-    "subtitle": "Su teléfono es el moderador",
-    "description": "Color clásico vidente, bruja, cazador e idiota para 6 a 12 jugadores. Las acciones nocturnas y los votos ocurren por teléfono.",
+    "subtitle": "El móvil hace de narrador",
+    "description": "El clásico con vidente, bruja, cazador y tonto del pueblo, para 6 a 12. Las acciones de noche y las votaciones van por el móvil.",
     "players": "6-12 jugadores",
-    "duration": "30 minutos",
+    "duration": "30 min",
     "category": "Fiesta",
     "tags": [
       "Papeles ocultos",
@@ -412,9 +412,9 @@
   },
   "quizrace": {
     "name": "Concurso rápido",
-    "subtitle": "Rápida carrera trivia de 4-elegos",
-    "description": "Todos responden preguntas trivias de 4 decisiones simultáneamente. Las respuestas más rápidas puntúan más, y las últimas 3 preguntas otorgan dobles puntos.",
-    "players": "1-8 Jugadores",
+    "subtitle": "Preguntas rápidas de 4 respuestas",
+    "description": "Todos responden a la vez; las respuestas más rápidas puntúan más y las 3 últimas preguntas valen doble.",
+    "players": "1-8 jugadores",
     "duration": "5 min",
     "category": "Fiesta",
     "tags": [
@@ -424,10 +424,10 @@
   },
   "undercover": {
     "name": "¿Quién es el infiltrado?",
-    "subtitle": "Palabras similares, papeles ocultos",
-    "description": "Los civiles comparten una palabra, los encubiertos tienen una palabra similar, y el blanco no recibe ninguno. Describir y votar para encontrar el encubierto.",
+    "subtitle": "Palabras parecidas, papeles ocultos",
+    "description": "Los civiles comparten una palabra, los infiltrados tienen otra parecida y el «en blanco» no tiene ninguna. Describid y votad para descubrir al infiltrado.",
     "players": "4-10 jugadores",
-    "duration": "15 minutos",
+    "duration": "15 min",
     "category": "Fiesta",
     "tags": [
       "Papeles ocultos",
@@ -437,11 +437,11 @@
   },
   "paodekuai": {
     "name": "Corre que te pillo (Paodekuai)",
-    "subtitle": "Dieciséis tarjetas, la primera gana",
-    "description": "Un juego de escalada de 3 jugadores: bombas pagan en el lugar, y los asientos de IA pueden llenar la mesa.",
+    "subtitle": "Dieciséis cartas: gana el primero en quedarse sin ellas",
+    "description": "Juego de cartas de ir subiendo para 3: las bombas se cobran al momento y la máquina puede ocupar sitios.",
     "players": "2-3 jugadores",
-    "duration": "10 minutos",
-    "category": "Tarjetas y Azulejos",
+    "duration": "10 min",
+    "category": "Cartas y fichas",
     "tags": [
       "Escalada",
       "3 jugadores"
@@ -449,11 +449,11 @@
   },
   "blackjack": {
     "name": "Blackjack",
-    "subtitle": "Vencer al distribuidor sin pasarse de los 21 años",
-    "description": "Juego de mesa de casino clásico para 1-6 jugadores con apuestas simultáneas, doble abajo, y blackjack natural 3:2.",
+    "subtitle": "Gana a la banca sin pasarte de 21",
+    "description": "Clásico de casino para 1 a 6, con apuestas a la vez, doblar y blackjack que paga 3:2.",
     "players": "1-6 jugadores",
-    "duration": "10 minutos",
-    "category": "Tarjetas y Azulejos",
+    "duration": "10 min",
+    "category": "Cartas y fichas",
     "tags": [
       "Chips",
       "Apuestas",
@@ -462,10 +462,10 @@
   },
   "liarsdice": {
     "name": "Dados mentirosos",
-    "subtitle": "Puja en dados ocultos y llama a los farols",
-    "description": "Roban dados ocultos, elevan la oferta de la mesa o desafía un farol, y mantienen al menos una muerte para ganar.",
+    "subtitle": "Puja con dados ocultos y pilla los faroles",
+    "description": "Lanza los dados en secreto, sube la puja de la mesa o desafía un farol; gana quien conserve algún dado.",
     "players": "2-6 jugadores",
-    "duration": "10 minutos",
+    "duration": "10 min",
     "category": "Fiesta",
     "tags": [
       "Bluffing",
@@ -474,10 +474,10 @@
   },
   "pool": {
     "name": "Billar",
-    "subtitle": "Chino de 8 bolas o billar, con giro",
-    "description": "Billares de dos jugadores: Chino de 8 bolas o snooker, con físico de cojín real, giro y un oponente de IA.",
-    "players": "2 Jugadores",
-    "duration": "10 minutos",
+    "subtitle": "Bola 8 o snooker, con efecto",
+    "description": "Billar para dos: bola 8 o snooker, con física real de bandas, efectos y rival máquina.",
+    "players": "2 jugadores",
+    "duration": "10 min",
     "category": "Deportes",
     "tags": [
       "Billares",
@@ -487,11 +487,11 @@
   },
   "guandan": {
     "name": "Guandan",
-    "subtitle": "Equipo de dos pisos trepa con corazones de nivel salvaje",
-    "description": "Juego de cartas de asociación de cuatro jugadores 2v2 con dos cubiertas (108 cartas), cartas de nivel de corazón salvaje, intercambios de tributo y niveles de escalada de 2 pasadas A.",
+    "subtitle": "Por parejas, con dos barajas y comodines de nivel",
+    "description": "Juego de cartas por parejas (2 contra 2) con dos barajas (108 cartas), corazones del nivel como comodín, tributos y niveles del 2 al as.",
     "players": "4 jugadores",
-    "duration": "20 minutos",
-    "category": "Tarjetas y Azulejos",
+    "duration": "20 min",
+    "category": "Cartas y fichas",
     "tags": [
       "Equipo",
       "Escalada",
