@@ -183,7 +183,18 @@ function opcionesTorneo(state) {
   const o = state._options || {};
   return { stack: entero(o.stack, 100, 1000000, 1000), bb: entero(o.bb, 2, 100000, BIG_BLIND), subida: entero(o.subida, 0, 100, 0), ante: o.ante === true || o.ante === 'true' };
 }
+// A'LIVE · mesa de dinero (cash): ciegas fijas firmadas por la cartera; straddle en UTG (2 BB, con 4 o más
+// sentados, como Nexa) y ante por jugador (muerto). Las fichas de cada jugador las pone el servidor (server.js).
+function opcionesCash(state) {
+  const c = (state._options || {}).cash;
+  if (!c || typeof c !== 'object') return null;
+  const sb = entero(c.sb, 1, 1e7, 0), bb = entero(c.bb, 2, 1e7, 0);
+  if (!sb || !bb) return null;
+  return { sb, bb, straddle: entero(c.straddle, 0, 1e7, 0), ante: entero(c.ante, 0, 1e7, 0) };
+}
 function ciegasDe(state) {
+  const cash = opcionesCash(state);
+  if (cash) return { sb: cash.sb, bb: cash.bb, ante: 0, anteTodos: cash.ante, straddle: cash.straddle, nivel: 1, manosParaSubir: 0 };
   const o = opcionesTorneo(state);
   const nivel = o.subida ? Math.min(NIVELES.length - 1, Math.floor(((state.handNumber || 1) - 1) / o.subida)) : 0;
   const bb = Math.max(2, Math.round(o.bb * NIVELES[nivel] / 2) * 2);
@@ -270,6 +281,7 @@ function showdown(state) {
 // When only one seat still holds chips the whole session is over and that seat is the champion.
 function endHand(state, winner) {
   state.winner = winner;
+  if (opcionesCash(state)) { state.sessionOver = false; return; } // en cash la mesa sigue: se entra y se sale
   const alive = state.chips.map((c, i) => (c > 0 ? i : -1)).filter(i => i >= 0);
   if (alive.length === 1) {
     state.sessionOver = true;
@@ -424,6 +436,7 @@ exports.initGame = function(state, playerCount) {
   state.muerto = 0;
   const cg = ciegasDe(state);
   state.sbAmt = cg.sb; state.bbAmt = cg.bb; state.anteAmt = cg.ante; state.nivel = cg.nivel; state.manosParaSubir = cg.manosParaSubir;
+  state.anteTodosAmt = cg.anteTodos || 0; state.straddleAmt = 0; state.straddlePlayer = null; state.cash = !!opcionesCash(state);
   state.lastRaise = cg.bb;
   state.winner = null;
   state.showdownWinner = null;
@@ -464,13 +477,23 @@ exports.initGame = function(state, playerCount) {
     state.chips[bbIndex] -= pagaAnte; state.pot += pagaAnte; state.muerto = pagaAnte; // dinero muerto: no da derecho a botes laterales
     if (state.chips[bbIndex] === 0) state.allIn[bbIndex] = true;
   }
+  // Cash (Nexa): ante muerto de cada jugador sentado
+  if (state.anteTodosAmt > 0) {
+    for (const i of seated) { const pa = Math.min(state.anteTodosAmt, state.chips[i]); state.chips[i] -= pa; state.pot += pa; state.muerto += pa; if (state.chips[i] === 0) state.allIn[i] = true; }
+  }
   commit(state, sbIndex, state.sbAmt);
   commit(state, bbIndex, state.bbAmt);
   state.currentBet = state.bbAmt;
+  // Cash (Nexa): straddle obligatorio en UTG con 4 o más sentados; es una ciega más: el mínimo para subir es otro straddle
+  let ultimaCiega = bbIndex;
+  if (cg.straddle > 0 && seated.length >= 4) {
+    const strIndex = after(bbIndex);
+    if (state.chips[strIndex] > 0) { commit(state, strIndex, cg.straddle); state.straddleAmt = cg.straddle; state.straddlePlayer = strIndex; state.currentBet = Math.max(state.currentBet, state.bets[strIndex]); state.lastRaise = cg.straddle; ultimaCiega = strIndex; }
+  }
 
   // First to act preflop: left of the big blind (heads-up that is the dealer / small blind)
   const n = playerCount;
-  state.currentPlayer = bbIndex;
+  state.currentPlayer = ultimaCiega;
   for (let k = 0; k < n; k++) {
     state.currentPlayer = (state.currentPlayer + 1) % n;
     if (canAct(state, state.currentPlayer)) break;
@@ -604,7 +627,7 @@ exports.playerView = function(state, playerIndex) {
     bets: state.bets ? state.bets.slice() : [],
     currentBet: state.currentBet,
     lastRaise: state.lastRaise,
-    sbAmt: state.sbAmt || SMALL_BLIND, bbAmt: state.bbAmt || BIG_BLIND, anteAmt: state.anteAmt || 0, nivel: state.nivel || 1, manosParaSubir: state.manosParaSubir || 0,
+    sbAmt: state.sbAmt || SMALL_BLIND, bbAmt: state.bbAmt || BIG_BLIND, anteAmt: state.anteAmt || 0, anteTodosAmt: state.anteTodosAmt || 0, straddleAmt: state.straddleAmt || 0, straddlePlayer: state.straddlePlayer ?? null, cash: !!state.cash, nivel: state.nivel || 1, manosParaSubir: state.manosParaSubir || 0,
     raiseClosed: !!(state.raiseClosed && state.raiseClosed[playerIndex]),
     dealer: state.dealer,
     currentPlayer: state.currentPlayer,

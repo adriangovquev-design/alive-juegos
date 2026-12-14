@@ -1154,8 +1154,75 @@ function compactSeats(room) {
   }
 }
 
+// ---------- A'LIVE · mesas de dinero (cash) con la cartera de yuanes ficticios ----------
+// La cartera (Worker de A'LIVE) da un ticket firmado (HMAC-SHA256 con JUEGOS_SECRETO) con la entrada y el nivel. Aquí
+// se comprueba, se sienta al jugador con esas fichas y, al levantarse (o al irse o cerrarse la mesa), se manda a la
+// cartera lo que tenga, firmado. Sin JUEGOS_SECRETO no hay mesas de dinero.
+const usadosCash = new Set();
+const hmacCash = txt => crypto.createHmac('sha256', String(process.env.JUEGOS_SECRETO || '')).update(txt).digest('hex');
+function verificarTicket(c) {
+  if (!process.env.JUEGOS_SECRETO || !c || typeof c !== 'object') return null;
+  const t = c.ticket, n = c.nivel;
+  if (!t || !n || typeof t.id !== 'string' || typeof t.u !== 'string' || typeof t.nivel !== 'string') return null;
+  const ent = v => Number.isInteger(v) && v >= 0 && v <= 1e9;
+  if (![t.importe, n.sb, n.bb, n.straddle, n.ante].every(ent) || !(t.importe > 0) || !(n.bb > 0)) return null;
+  const esperada = hmacCash(['ticket', t.id, t.u, t.nivel, t.importe, n.sb, n.bb, n.straddle, n.ante].join('|'));
+  const firma = String(c.firma || '');
+  if (firma.length !== esperada.length || !crypto.timingSafeEqual(Buffer.from(firma), Buffer.from(esperada))) return null;
+  return { id: t.id, u: t.u, nivelId: t.nivel, importe: t.importe, nivel: { sb: n.sb, bb: n.bb, straddle: n.straddle, ante: n.ante, nombre: String(n.nombre || '').slice(0, 30) } };
+}
+const mismoNivel = (a, b) => a && b && a.sb === b.sb && a.bb === b.bb && a.straddle === b.straddle && a.ante === b.ante;
+// Abona en la cartera lo que el jugador tenga (reintentos; el ticket solo se cobra una vez en la cartera).
+async function cobrarCash(ticketId, importe, intento = 0) {
+  const base = String(process.env.ALIVE_URL || '').replace(/\/$/, '');
+  if (!base) { console.error('[cash] sin ALIVE_URL: no se puede cobrar', ticketId, importe); return; }
+  try {
+    const r = await fetch(base + '/api/cartera/cobro', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ticket: ticketId, importe, firma: hmacCash(['cobro', ticketId, importe].join('|')) }) });
+    if (!r.ok && r.status >= 500) throw new Error('HTTP ' + r.status);
+    if (!r.ok) console.error('[cash] cobro rechazado', ticketId, r.status);
+  } catch (e) {
+    if (intento < 5) setTimeout(() => cobrarCash(ticketId, importe, intento + 1), 2000 * 2 ** intento);
+    else console.error('[cash] cobro perdido (lo cierra el administrador):', ticketId, importe, e && e.message);
+  }
+}
+// Fichas actuales de un jugador en una mesa de dinero (las del estado si está en la mano).
+function fichasCash(room, info) {
+  const s = room.state;
+  if (info.cash.enMano && s && Array.isArray(s.chips) && info.index < s.chips.length) return s.chips[info.index] || 0;
+  return info.cash.fichas || 0;
+}
+function levantarCash(room, info) {
+  if (!room.cash || !info.cash || info.cash.cobrado) return;
+  const imp = fichasCash(room, info) + (info.cash.recargas || []).reduce((a, x) => a + x, 0);
+  info.cash.cobrado = true;
+  for (const id of [info.cash.ticket, ...(info.cash.tickets || [])]) if (id !== info.cash.ticket) cobrarCash(id, 0); // recompras ya sumadas
+  cobrarCash(info.cash.ticket, imp);
+}
+// Antes de compactar asientos: guarda las fichas de cada uno según la mano que acaba de terminar.
+function sincronizarCash(room) {
+  if (!room.cash) return;
+  for (const info of room.players.values()) {
+    if (!info.cash) continue;
+    info.cash.fichas = fichasCash(room, info) + (info.cash.recargas || []).reduce((a, x) => a + x, 0);
+    info.cash.recargas = [];
+  }
+}
+// Después de crear el estado nuevo: fichas por asiento y botón que avanza.
+function prepararCash(room, prev, seatsViejos) {
+  if (!room.cash) return;
+  const n = room.players.size, chips = new Array(n).fill(0);
+  for (const info of room.players.values()) { chips[info.index] = info.cash ? info.cash.fichas : 0; if (info.cash) info.cash.enMano = chips[info.index] > 0; }
+  room.state.chips = chips;
+  if (prev && Number.isInteger(prev.dealer) && seatsViejos) {
+    const oldN = Math.max(prev.chips ? prev.chips.length : 0, ...seatsViejos.map(x => x + 1));
+    for (let i = 1; i <= oldN; i++) { const k = seatsViejos.indexOf((prev.dealer + i) % oldN); if (k >= 0 && chips[k] > 0) { room.state.dealer = k; break; } }
+    room.state.handNumber = (prev.handNumber || 1) + 1;
+  }
+}
+
 // Drop a human seat. Returns false when that emptied (and deleted) the room.
 function removeSeat(room, roomId, ws, info) {
+  if (room.cash && info.cash) levantarCash(room, info);
   room.players.delete(ws);
   room.readyPlayers.delete(info.index);
   if (room.hostWS === ws) {
@@ -1225,8 +1292,21 @@ wss.on('connection', (ws, req) => {
         ws.send(JSON.stringify({ type: 'error', message: serverT(currentRoom, 'invalid_game_type') }));
         return;
       }
+      let cashT = null;
+      if (data && data.cash) {
+        cashT = game === 'texas' ? verificarTicket(data.cash) : null;
+        if (!cashT || usadosCash.has(cashT.id)) { ws.send(JSON.stringify({ type: 'error', code: 'CASH_TICKET', message: 'La entrada no es válida' })); return; }
+      }
       if (currentRoom) leaveCurrentRoom();
       const result = createRoom(ws, game, typeof lang === 'string' && lang ? lang : 'zh');
+      if (result && cashT) {
+        usadosCash.add(cashT.id);
+        const room = result.room;
+        room.cash = { nivelId: cashT.nivelId, ...cashT.nivel };
+        room.options = { ...room.options, cash: { ...room.cash } };
+        room.maxPlayers = 8; room.isPrivate = true;
+        const info = room.players.get(ws); info.cash = { ticket: cashT.id, u: cashT.u, fichas: cashT.importe, enMano: false, recargas: [], tickets: [] }; room.readyPlayers.add(info.index);
+      } else if (cashT) cobrarCash(cashT.id, cashT.importe);
       if (!result) {
         ws.send(JSON.stringify({ type: 'error', message: serverT(currentRoom, 'create_room_failed') }));
         return;
@@ -1255,6 +1335,7 @@ wss.on('connection', (ws, req) => {
         ws.send(JSON.stringify({ type: 'error', message: serverT(currentRoom, 'host_only_add_bot') }));
         return;
       }
+      if (currentRoom.cash) { ws.send(JSON.stringify({ type: 'error', message: 'En las mesas de dinero no hay bots' })); return; }
       if (currentRoom.phase === 'playing') {
         ws.send(JSON.stringify({ type: 'error', message: serverT(currentRoom, 'game_started_add_bot') }));
         return;
@@ -1428,8 +1509,18 @@ wss.on('connection', (ws, req) => {
           room.hostWS = ws;
         }
       }
+      // Mesas de dinero: hace falta una entrada válida del mismo nivel
+      let cashJ = null;
+      if (room.cash) {
+        cashJ = verificarTicket(data && data.cash);
+        if (!cashJ || usadosCash.has(cashJ.id) || !mismoNivel(cashJ.nivel, room.cash)) {
+          if (cashJ && !usadosCash.has(cashJ.id)) { usadosCash.add(cashJ.id); cobrarCash(cashJ.id, cashJ.importe); }
+          ws.send(JSON.stringify({ type: 'error', code: 'CASH_TICKET', message: 'Esta mesa es de dinero: entra desde tu cartera con una entrada de su nivel' })); return;
+        }
+      }
       // Count current human players
       if (room.players.size >= room.maxPlayers) {
+        if (cashJ) { usadosCash.add(cashJ.id); cobrarCash(cashJ.id, cashJ.importe); }
         ws.send(JSON.stringify({ type: 'error', message: serverT(currentRoom, 'room_full') }));
         return;
       }
@@ -1446,6 +1537,7 @@ wss.on('connection', (ws, req) => {
         return;
       }
       room.players.set(ws, { name: `Player ${idx + 1}`, index: idx, avatar: '😊', resumeToken: crypto.randomUUID(), disconnectedAt: null });
+      if (cashJ) { usadosCash.add(cashJ.id); room.players.get(ws).cash = { ticket: cashJ.id, u: cashJ.u, fichas: cashJ.importe, enMano: false, recargas: [], tickets: [] }; room.readyPlayers.add(idx); }
       if (room.players.size === 1) room.hostWS = ws;
       currentRoomId = roomId;
       currentRoom = room;
@@ -1529,11 +1621,13 @@ wss.on('connection', (ws, req) => {
         return;
       }
 
+      if (currentRoom.cash) { sincronizarCash(currentRoom); if ([...currentRoom.players.values()].filter(i => i.cash && i.cash.fichas > 0).length < 2) { ws.send(JSON.stringify({ type: 'error', code: 'CASH_POCOS', message: 'Hacen falta al menos 2 jugadores con fichas' })); return; } }
       compactSeats(currentRoom); // seats must be 0..n-1 for initGame
       // return_to_room clears the state; a start from the waiting room needs a fresh one
-      if (!currentRoom.state) currentRoom.state = gameMod.createState();
+      if (!currentRoom.state || currentRoom.cash) currentRoom.state = gameMod.createState();
       currentRoom.phase = 'playing';
       applyRuntimeState(currentRoom, totalPlayers);
+      prepararCash(currentRoom, null, null);
       // 麻将首局随机坐庄：不让房主默认当庄先摸牌先出牌
       if (currentRoom.game === 'mahjong-sichuan' || currentRoom.game === 'mahjong-cantonese') {
         currentRoom.state.dealerIndex = Math.floor(Math.random() * totalPlayers);
@@ -1701,6 +1795,28 @@ wss.on('connection', (ws, req) => {
       return;
     }
 
+    // --- cash (A'LIVE): levantarse con lo que tengas / recomprar con otra entrada ---
+    if (type === 'cash_levantarse') {
+      if (!currentRoom || !currentRoom.cash) return;
+      const info = currentRoom.players.get(ws); if (!info || !info.cash) return;
+      const s = currentRoom.state;
+      const enJuego = currentRoom.phase === 'playing' && s && s.winner == null && info.cash.enMano && !s.folded[info.index];
+      if (enJuego) { ws.send(JSON.stringify({ type: 'error', code: 'CASH_EN_MANO', message: 'Termina la mano (o tira) y luego levántate' })); return; }
+      const imp = fichasCash(currentRoom, info) + (info.cash.recargas || []).reduce((a, x) => a + x, 0);
+      ws.send(JSON.stringify({ type: 'cash_cobrado', importe: imp }));
+      leaveCurrentRoom(); // removeSeat cobra
+      return;
+    }
+    if (type === 'cash_recompra') {
+      if (!currentRoom || !currentRoom.cash) return;
+      const info = currentRoom.players.get(ws); if (!info || !info.cash) return;
+      const t = verificarTicket(data && data.cash);
+      if (!t || usadosCash.has(t.id) || !mismoNivel(t.nivel, currentRoom.cash) || t.u !== info.cash.u) { ws.send(JSON.stringify({ type: 'error', code: 'CASH_TICKET', message: 'Recompra no válida' })); return; }
+      usadosCash.add(t.id); info.cash.tickets.push(t.id); info.cash.recargas.push(t.importe);
+      ws.send(JSON.stringify({ type: 'cash_recarga', importe: t.importe }));
+      return;
+    }
+
     // --- emote (A'LIVE): emoticono que un jugador lanza a otro (o a toda la mesa). Lista cerrada, máximo uno cada 1,2 s.
     if (type === 'emote') {
       if (!currentRoom) return;
@@ -1831,13 +1947,18 @@ wss.on('connection', (ws, req) => {
       // fresh session when the session is over). compactSeats renumbers the remaining seats in
       // ascending order, so the sorted old indexes map each new seat back to its previous stack.
       var prevTexas = currentRoom.game === 'texas' ? currentRoom.state : null;
+      if (currentRoom.cash) {
+        sincronizarCash(currentRoom);
+        if ([...currentRoom.players.values()].filter(i => i.cash && i.cash.fichas > 0).length < 2) { ws.send(JSON.stringify({ type: 'error', code: 'CASH_POCOS', message: 'Esperando a que se siente otro jugador con fichas' })); return; }
+      }
       var texasSeats = prevTexas
         ? Array.from(currentRoom.players.values(), info => info.index).concat(Array.from(currentRoom.bots.keys())).sort((a, b) => a - b)
         : null;
       compactSeats(currentRoom);
       currentRoom.state = gameMod.createState();
       applyRuntimeState(currentRoom, totalPlayers);
-      if (prevTexas) gameMod.carryOver(prevTexas, currentRoom.state, totalPlayers, texasSeats);
+      if (prevTexas && !currentRoom.cash) gameMod.carryOver(prevTexas, currentRoom.state, totalPlayers, texasSeats);
+      if (currentRoom.cash) prepararCash(currentRoom, prevTexas, texasSeats);
 
       // 麻将多局：庄家/累计分必须在 initGame 之前写回，
       // 因为 initGame 要按 dealerIndex 发牌决定谁先摸（写在后面就永远是 0 号先手）。
