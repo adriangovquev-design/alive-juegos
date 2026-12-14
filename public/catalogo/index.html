@@ -2,207 +2,81 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A'LIVE · Juegos</title>
-<meta name="claude:search" content="Catálogo de juegos de A'LIVE: juegos propios con salas privadas para jugar entre amigos y una lista de juegos gratuitos de otras páginas, filtrados por inteligencia, concentración, música, crecimiento, físico, fiesta, pareja y familia. Tarjetas oscuras con tipo, jugadores, cuenta, idioma, coste y enlace. Parecido a un directorio o tienda de juegos.">
+<meta name="claude:search" content="Catálogo de juegos de A'LIVE en cuadritos con foto y nombre: juegos dentro de la app con salas privadas para jugar entre amigos, y juegos gratuitos de otras páginas. Fondo oscuro, cuadrícula de imágenes como una tienda de juegos.">
 <meta name="theme-color" content="#05060d">
 <style>
-:root{--bg:#05060d;--card:#0f1222;--line:#232845;--txt:#eef0ff;--sub:#a3a9c9;--azul:#6f7dff;--oro:#e6b85c;--ok:#5fd39a;--no:#ff8a7a}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{background:radial-gradient(1200px 600px at 80% -10%,#1b1f4d55,transparent 60%),radial-gradient(900px 500px at -10% 10%,#3a2a0e44,transparent 60%),var(--bg);min-height:100vh}
-header{padding:22px 16px 8px;max-width:980px;margin:auto}
-h1{margin:0;font-size:28px;letter-spacing:.5px}h1 b{color:var(--azul)}h1 i{font-style:normal;color:var(--oro)}
-.lema{color:var(--sub);margin:4px 0 0;font-size:15px}
-.idioma{float:right;background:none;border:1px solid var(--line);color:var(--sub);border-radius:20px;padding:6px 12px;font-size:13px}
-nav.tabs{display:flex;gap:8px;padding:12px 16px;max-width:980px;margin:auto;position:sticky;top:0;background:#05060dee;backdrop-filter:blur(8px);z-index:5}
-nav.tabs button{flex:1;padding:12px 6px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:15px;font-weight:600}
-nav.tabs button.on{color:var(--txt);border-color:var(--azul);box-shadow:0 0 0 1px var(--azul) inset,0 0 18px #6f7dff44}
-main{max-width:980px;margin:auto;padding:4px 16px 60px}
-.aviso{border:1px solid #e6b85c66;background:#2a200a66;color:#f3dfb4;border-radius:14px;padding:12px 14px;margin:6px 0 14px;font-size:14.5px}
-.aviso.azul{border-color:#6f7dff66;background:#141a4466;color:#d9ddff}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
-.chips button{white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:20px;padding:8px 13px;font-size:14px}
-.chips button.on{color:#05060d;background:var(--oro);border-color:var(--oro);font-weight:700}
-h2{font-size:18px;margin:18px 0 8px;color:var(--oro)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
-.card{background:linear-gradient(180deg,#12162b,#0c0f1e);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
-.card h3{margin:0;font-size:17px}.tipo{color:var(--azul);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
-.card p{margin:0;color:var(--sub);font-size:14.5px}
-.datos{display:flex;flex-wrap:wrap;gap:6px}
-.dato{font-size:12.5px;border:1px solid var(--line);border-radius:10px;padding:3px 8px;color:#cfd3ee}
-.dato.si{border-color:#5fd39a66;color:#a9f0c9}.dato.no{border-color:#ff8a7a55;color:#ffc2b8}
-.ir{margin-top:auto;display:block;text-align:center;text-decoration:none;font-weight:700;padding:11px;border-radius:12px;background:var(--azul);color:#fff}
-.ir.ext{background:transparent;border:1px solid var(--oro);color:var(--oro)}
-.nota{color:#8f95b8;font-size:13px;margin-top:20px}
-.lista{columns:2 240px;gap:14px;padding:0;list-style:none;margin:0}
-.lista li{break-inside:avoid;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:0 0 8px;font-size:14.5px}
-.lista li span{color:var(--sub);font-size:13px;display:block}
-.oculto{display:none!important}
+:root{--bg:#05060d;--txt:#eef0ff;--sub:#a3a9c9;--azul:#6f7dff;--oro:#e6b85c;--line:#232845}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1000px 500px at 85% -10%,#1b1f4d66,transparent 60%),var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+header,main{max-width:1100px;margin:auto;padding:0 14px}
+header{display:flex;align-items:center;justify-content:space-between;padding-top:18px}
+h1{margin:0;font-size:30px}h1 b{color:var(--azul)}h1 i{font-style:normal;color:var(--oro)}
+.idioma{background:none;border:1px solid var(--line);color:var(--sub);border-radius:20px;padding:8px 14px;font-size:14px;min-height:40px}
+h2{font-size:21px;margin:26px 0 4px;color:var(--oro)}
+.aviso{color:var(--sub);font-size:14px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}}
+.t{display:block;text-decoration:none;color:var(--txt);border-radius:14px;overflow:hidden;background:#0f1222;border:1px solid var(--line)}
+.t img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.t span{display:block;padding:7px 8px 9px;font-size:13.5px;font-weight:600;line-height:1.2;text-align:center}
+.t:hover,.t:focus-visible{border-color:var(--azul);outline:none;transform:translateY(-2px);transition:.15s}
+.ext .t{border-color:#e6b85c44}
+details{margin:30px 0 50px;color:var(--sub);font-size:14px}
+summary{cursor:pointer;color:var(--sub)}
+details li{margin:6px 0}
 </style>
 </head>
 <body>
 <header>
+  <h1><b>A'</b>LIVE · <i id="tTit">Juegos</i></h1>
   <button class="idioma" id="btnIdioma" type="button">ES / EN</button>
-  <h1><b>A'</b>LIVE · <i data-t="titulo">Juegos</i></h1>
-  <p class="lema" data-t="lema">Jugar para crecer: mente, música, cuerpo, pareja, familia y fiesta.</p>
 </header>
-<nav class="tabs">
-  <button type="button" data-tab="nuestros" class="on" data-t="tab1">Nuestros</button>
-  <button type="button" data-tab="externos" data-t="tab2">Gratis fuera</button>
-  <button type="button" data-tab="ideas" data-t="tab3">Próximos</button>
-</nav>
 <main>
-  <section id="nuestros">
-    <div class="aviso azul" data-t="avisoNuestros">Son nuestros: están en el servidor de A'LIVE, en español y sin anuncios. Tú creas la sala privada, pasas el código de 6 letras y entráis solo quienes lo tengáis. Sin dinero real.</div>
-    <div class="grid" id="gridPrincipales"></div>
-    <h2 data-t="todos42">Los 42 juegos de la sala</h2>
-    <div class="chips" id="chipsNuestros"></div>
-    <ul class="lista" id="listaNuestros"></ul>
-    <p class="nota" data-t="notaNuestros">Cómo jugar entre nosotros: abre Juegos → elige el juego → «Crear sala» → manda el código por el chat → los demás pulsan «Unirse» y lo escriben. Si alguien se cae, vuelve a entrar y recupera su sitio. Algunos nombres son genéricos porque el juego original es una marca de otra empresa.</p>
-  </section>
+  <h2 id="tDentro">Dentro de la app</h2>
+  <p class="aviso" id="tAvisoD">Salas privadas: creas la sala, pasas el código y jugáis solo vosotros.</p>
+  <div class="grid" id="gDentro"></div>
 
-  <section id="externos" class="oculto">
-    <div class="aviso" data-t="avisoExternos"><b>Estos juegos no pertenecen a A'LIVE.</b> Son gratuitos y están en otras páginas o apps. Algunos llevan anuncios, piden una cuenta gratis o venden extras: lo pone en cada uno. Al pulsar sales de A'LIVE.</div>
-    <div class="chips" id="chipsExternos"></div>
-    <div class="grid" id="gridExternos"></div>
-    <p class="nota" data-t="notaExternos">Revisado el 14-dic-2026. Solo entran juegos gratis de verdad y de calidad; si alguno empieza a cobrar o se llena de anuncios, sale de la lista.</p>
-  </section>
+  <h2 id="tFuera">Fuera de la app · gratis</h2>
+  <p class="aviso" id="tAvisoF">Estos juegos no pertenecen a A'LIVE, pero son gratuitos. Se abren en su propia página.</p>
+  <div class="grid ext" id="gFuera"></div>
 
-  <section id="ideas" class="oculto">
-    <div class="aviso azul" data-t="avisoIdeas">Lo que viene para tenerlo dentro de A'LIVE, sin depender de otras páginas.</div>
-    <div class="grid" id="gridIdeas"></div>
-  </section>
+  <details>
+    <summary id="tIdeas">Ideas guardadas para A'LIVE</summary>
+    <ul id="lIdeas"></ul>
+  </details>
 </main>
 <script>
-"use strict";
-var SERVIDOR = "https://alive-juegos.onrender.com/";
-var I = {
- es:{titulo:"Juegos",lema:"Jugar para crecer: mente, música, cuerpo, pareja, familia y fiesta.",tab1:"Nuestros",tab2:"Gratis fuera",tab3:"Próximos",
-  avisoNuestros:"Son nuestros: están en el servidor de A'LIVE, en español y sin anuncios. Tú creas la sala privada, pasas el código de 6 letras y entráis solo quienes lo tengáis. Sin dinero real.",
-  todos42:"Los 42 juegos de la sala",
-  notaNuestros:"Cómo jugar entre nosotros: abre Juegos → elige el juego → «Crear sala» → manda el código por el chat → los demás pulsan «Unirse» y lo escriben. Si alguien se cae, vuelve a entrar y recupera su sitio. Algunos nombres son genéricos porque el juego original es una marca de otra empresa.",
-  avisoExternos:"<b>Estos juegos no pertenecen a A'LIVE.</b> Son gratuitos y están en otras páginas o apps. Algunos llevan anuncios, piden una cuenta gratis o venden extras: lo pone en cada uno. Al pulsar sales de A'LIVE.",
-  notaExternos:"Revisado el 14-dic-2026. Solo entran juegos gratis de verdad y de calidad; si alguno empieza a cobrar o se llena de anuncios, sale de la lista.",
-  avisoIdeas:"Lo que viene para tenerlo dentro de A'LIVE, sin depender de otras páginas.",
-  todo:"Todo",jug:"Jugadores",sala:"Sala privada",sinSala:"Sin sala privada",cuenta:"Cuenta",sinCuenta:"Sin cuenta",idioma:"Idioma",abrir:"Abrir",abrirFuera:"Abrir (otra página)"},
- en:{titulo:"Games",lema:"Play to grow: mind, music, body, couple, family and party.",tab1:"Ours",tab2:"Free elsewhere",tab3:"Coming",
-  avisoNuestros:"These are ours: they run on the A'LIVE server, ad-free. You create a private room, share the 6-letter code, and only people with it can join. No real money.",
-  todos42:"The 42 room games",
-  notaNuestros:"How to play together: open Games → pick a game → “Create room” → send the code in the chat → the others tap “Join” and type it. If someone drops, they rejoin and keep their seat. Some names are generic because the original game is another company's trademark.",
-  avisoExternos:"<b>These games do not belong to A'LIVE.</b> They are free and live on other sites or apps. Some show ads, need a free account or sell extras: each card says so. Tapping takes you out of A'LIVE.",
-  notaExternos:"Checked on 14 Dec 2026. Only genuinely free, good-quality games make the list; if one starts charging or fills up with ads, it comes off.",
-  avisoIdeas:"What's coming so it lives inside A'LIVE, without depending on other sites.",
-  todo:"All",jug:"Players",sala:"Private room",sinSala:"No private room",cuenta:"Account",sinCuenta:"No account",idioma:"Language",abrir:"Open",abrirFuera:"Open (other site)"}
+{
+const SALA = location.hostname.endsWith("onrender.com") ? "/" : "https://alive-juegos.onrender.com/";
+const TX = {
+  es:{tTit:"Juegos",tDentro:"Dentro de la app",tAvisoD:"Salas privadas: creas la sala, pasas el código y jugáis solo vosotros.",tFuera:"Fuera de la app · gratis",tAvisoF:"Estos juegos no pertenecen a A'LIVE, pero son gratuitos. Se abren en su propia página.",tIdeas:"Ideas guardadas para A'LIVE"},
+  en:{tTit:"Games",tDentro:"Inside the app",tAvisoD:"Private rooms: create a room, share the code and only you play.",tFuera:"Outside the app · free",tAvisoF:"These games do not belong to A'LIVE, but they are free. They open on their own site.",tIdeas:"Saved ideas for A'LIVE"}
 };
-var L = "es"; try{var g=localStorage.getItem("alive-idioma"); if(g==="en"||g==="es") L=g;}catch(e){}
-function t(k){return I[L][k]||I.es[k]||k}
-function tx(o){return (o&&typeof o==="object")?(o[L]||o.es):o}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-
-/* ---------- PRINCIPALES (nuestros) ---------- */
-var PRINCIPALES = [
- {n:{es:"Póker A'LIVE",en:"A'LIVE Poker"},tipo:{es:"Cartas · estrategia",en:"Cards · strategy"},d:{es:"Mesas privadas y cash con ¥ de juego, emoticonos, torneos, replayer y calculadoras. Entrada con nombre y PIN.",en:"Private tables and cash games with play ¥, emotes, tournaments, replayer and calculators. Name + PIN login."},j:"2-8",url:SERVIDOR+"poquer/"},
- {n:{es:"Sala de juegos A'LIVE",en:"A'LIVE game room"},tipo:{es:"42 juegos · salas privadas",en:"42 games · private rooms"},d:{es:"Ajedrez, damas, parchís, cartas, dibujar y adivinar, hombres lobo, hundir la flota, billar y más. Con bots si falta gente.",en:"Chess, checkers, ludo, cards, draw & guess, werewolf, battleship, pool and more. Bots fill empty seats."},j:"1-12",url:SERVIDOR}
-];
-
-/* ---------- 42 juegos del servidor (GameNest adaptado) ---------- */
-var NUESTROS = [
- ["Ajedrez","2","mente"],["Damas","2","mesa"],["Go 9x9","2","mente"],["Ajedrez chino","2","mesa"],["Reversi","2","mente"],["Conectar cuatro","2","mesa"],["Tres en raya","2","mesa"],["Cinco en raya (Gomoku)","2","mente"],["Hundir la flota","2","mesa"],["Billar","2","tiempo"],
- ["Parchís","2-4","familia"],["Juego de propiedades","2-6","familia"],["Rummy de fichas","2-4","cartas"],["Código Davinci","2-6","mente"],
- ["Texas Hold'em","2-8","cartas"],["Blackjack","1-6","cartas"],["Corazones","4","cartas"],["Cartas de colores","2-6","familia"],["La mona","2-6","familia"],["Big Two","3-4","cartas"],["Mahjong","2-4","cartas"],["Dou Dizhu","2-3","cartas"],["Guandan","4","cartas"],["Paodekuai","2-3","cartas"],["Tres reinos","4-8","cartas"],
- ["Dibujar y adivinar","2-8","fiesta"],["Hombres lobo","6-12","fiesta"],["¿Quién es el infiltrado?","4-10","fiesta"],["Verdad o reto","2-10","fiesta"],["Bar de mentirosos","2-6","fiesta"],["Dados mentirosos","2-6","fiesta"],["Gatitos explosivos","2-6","fiesta"],["Número bomba","2-10","fiesta"],["Concurso rápido (pendiente en español)","1-8","fiesta"],
- ["Sudoku","2-4","mente"],["El 24 (cálculo)","2-6","mente"],["Buscaminas","1-6","mente"],["2048","2-4","mente"],["Ovejas (parejas)","1-6","mente"],
- ["Batalla de serpientes","2-6","tiempo"],["Sandías (Suika)","1-4","tiempo"]
-];
-var CAT_N = {mente:{es:"Mente y estrategia",en:"Mind & strategy"},mesa:{es:"Mesa clásica",en:"Classic board"},cartas:{es:"Cartas",en:"Cards"},familia:{es:"Familia",en:"Family"},fiesta:{es:"Fiesta",en:"Party"},tiempo:{es:"Rápidos",en:"Real-time"}};
-
-/* ---------- EXTERNOS GRATIS ---------- */
-/* c: categorías · s: sala privada con amigos · cu: cuenta · id: idiomas · co: coste */
-var EXT = [
- // Mente e inteligencia
- {n:"Lichess",c:["mente","pareja","amigos"],tipo:{es:"Ajedrez y problemas",en:"Chess & puzzles"},d:{es:"El mejor ajedrez gratis: sin anuncios ni pagos. Reta a un amigo con un enlace, problemas tácticos diarios y clases.",en:"The best free chess: no ads, no paywall. Challenge a friend by link, daily tactics and lessons."},j:"1-2",s:1,cu:0,id:"ES/EN",co:{es:"Gratis total",en:"Fully free"},url:"https://lichess.org"},
- {n:"Simon Tatham's Puzzles",c:["mente"],tipo:{es:"40 rompecabezas de lógica",en:"40 logic puzzles"},d:{es:"Colección clásica de lógica pura (tipo sudoku, minas, puentes…). Sin anuncios, sin compras, funciona sin internet en la app.",en:"Classic pure-logic collection (sudoku-like, mines, bridges…). No ads, no purchases, works offline in the app."},j:"1",s:0,cu:0,id:"EN",co:{es:"Gratis total",en:"Fully free"},url:"https://www.chiark.greenend.org.uk/~sgtatham/puzzles/"},
- {n:"Contexto",c:["mente","palabras"],tipo:{es:"Palabra secreta del día",en:"Daily secret word"},d:{es:"Adivina la palabra del día por cercanía de significado. Hay versión en español. Intentos ilimitados.",en:"Guess the daily word by closeness of meaning. Has a Spanish version. Unlimited tries."},j:"1",s:0,cu:0,id:"ES/EN",co:{es:"Gratis (web)",en:"Free (web)"},url:"https://contexto.me"},
- {n:"Zetamac",c:["mente","concentracion"],tipo:{es:"Cálculo mental contrarreloj",en:"Timed mental arithmetic"},d:{es:"Sumas, restas, multiplicaciones y divisiones en 2 minutos. Sencillo y muy bueno para la agilidad.",en:"Add, subtract, multiply and divide in 2 minutes. Simple and great for speed."},j:"1",s:0,cu:0,id:"EN",co:{es:"Gratis total",en:"Fully free"},url:"https://arithmetic.zetamac.com"},
- // Concentración y memoria
- {n:"Human Benchmark",c:["concentracion"],tipo:{es:"Pruebas de memoria y reflejos",en:"Memory & reflex tests"},d:{es:"Tiempo de reacción, memoria de números, memoria visual, secuencias… y compara tu marca con la media.",en:"Reaction time, number memory, visual memory, sequences… compare with the average."},j:"1",s:0,cu:0,id:"EN",co:{es:"Gratis (anuncios)",en:"Free (ads)"},url:"https://humanbenchmark.com"},
- {n:"Monkeytype",c:["concentracion","crecer"],tipo:{es:"Mecanografía",en:"Typing"},d:{es:"Escribir rápido y sin mirar, con modo español. Entrena foco y una habilidad útil para siempre.",en:"Type fast without looking, Spanish mode included. Trains focus and a lifelong skill."},j:"1",s:0,cu:0,id:"ES/EN",co:{es:"Gratis total",en:"Fully free"},url:"https://monkeytype.com"},
- // Música
- {n:"Chrome Music Lab",c:["musica","familia"],tipo:{es:"Crear música jugando",en:"Make music by playing"},d:{es:"13 experimentos de Google: crear canciones, ritmos, acordes y un piano compartido para tocar a la vez con otros por enlace.",en:"13 Google experiments: songs, rhythms, chords and a shared piano to play together by link."},j:"1+",s:1,cu:0,id:"ES/EN",co:{es:"Gratis total",en:"Fully free"},url:"https://musiclab.chromeexperiments.com"},
- {n:"SongTrivia2",c:["musica","fiesta","amigos"],tipo:{es:"Adivina la canción",en:"Guess the song"},d:{es:"Concurso musical en directo: salas con amigos, temas y dificultad a elegir.",en:"Live music quiz: rooms with friends, choose theme and difficulty."},j:"2+",s:1,cu:0,id:"EN/FR",co:{es:"Gratis (anuncios)",en:"Free (ads)"},url:"https://songtrivia2.io"},
- {n:"teoría.com",c:["musica","crecer"],tipo:{es:"Oído musical y teoría",en:"Ear training & theory"},d:{es:"Del Conservatorio de Puerto Rico: ejercicios infinitos de intervalos, acordes, ritmo y lectura. Disponible en español.",en:"From the Puerto Rico Conservatory: endless interval, chord, rhythm and reading drills. Spanish available."},j:"1",s:0,cu:0,id:"ES/EN",co:{es:"Gratis (extras de pago)",en:"Free (paid extras)"},url:"https://www.teoria.com"},
- {n:"musictheory.net",c:["musica","crecer"],tipo:{es:"Lecciones y ejercicios",en:"Lessons & drills"},d:{es:"Lecciones claras de solfeo y ejercicios de oído y notas. Referencia mundial y gratis en la web.",en:"Clear theory lessons and ear/note drills. A world reference, free on the web."},j:"1",s:0,cu:0,id:"ES/EN",co:{es:"Gratis (web)",en:"Free (web)"},url:"https://www.musictheory.net/exercises"},
- {n:"Musicca",c:["musica"],tipo:{es:"Entrenar el oído",en:"Ear training"},d:{es:"Reconocer intervalos, acordes, escalas, ritmos, instrumentos y estilos de oído.",en:"Recognise intervals, chords, scales, rhythms, instruments and styles by ear."},j:"1",s:0,cu:0,id:"ES/EN",co:{es:"Gratis",en:"Free"},url:"https://www.musicca.com/ear-training-exercises"},
- // Crecimiento / aprender
- {n:"Blockly Games",c:["crecer","familia"],tipo:{es:"Aprender a programar",en:"Learn to code"},d:{es:"De Google: 8 juegos (laberinto, tortuga, música…) que enseñan a programar desde cero. En español, sin cuenta ni anuncios.",en:"From Google: 8 games (maze, turtle, music…) that teach coding from zero. No account, no ads."},j:"1",s:0,cu:0,id:"ES/EN",co:{es:"Gratis total",en:"Fully free"},url:"https://blockly.games/?lang=es"},
- {n:"Seterra",c:["crecer","familia"],tipo:{es:"Geografía",en:"Geography"},d:{es:"Más de 400 juegos de mapas: países, capitales, banderas, ríos… Ideal para competir en familia.",en:"400+ map quizzes: countries, capitals, flags, rivers… great family competition."},j:"1+",s:0,cu:0,id:"ES/EN",co:{es:"Gratis (anuncios)",en:"Free (ads)"},url:"https://www.geoguessr.com/seterra"},
- {n:"Bad News",c:["crecer"],tipo:{es:"Detectar bulos",en:"Spot fake news"},d:{es:"Juego de la Universidad de Cambridge: te pones en el papel de quien fabrica bulos para aprender a no caer en ellos. 15 min.",en:"University of Cambridge game: play the fake-news maker to learn not to fall for it. 15 min."},j:"1",s:0,cu:0,id:"EN",co:{es:"Gratis total",en:"Fully free"},url:"https://www.getbadnews.com"},
- {n:"Duolingo",c:["crecer","palabras"],tipo:{es:"Idiomas",en:"Languages"},d:{es:"Aprender inglés u otro idioma con lecciones cortas diarias y rachas.",en:"Learn English or another language in short daily lessons with streaks."},j:"1",s:0,cu:1,id:"ES/EN",co:{es:"Gratis (anuncios; extras de pago)",en:"Free (ads; paid extras)"},url:"https://www.duolingo.com"},
- // Físico y aire libre
- {n:"Geocaching",c:["fisico","familia","pareja"],tipo:{es:"Caza del tesoro real",en:"Real treasure hunt"},d:{es:"Salir a caminar buscando «tesoros» escondidos por todo el mundo (también en Tenerife). Movimiento, naturaleza y equipo.",en:"Walk outdoors finding hidden caches worldwide. Movement, nature and teamwork."},j:"1+",s:0,cu:1,id:"ES/EN",co:{es:"Gratis básico (extras de pago)",en:"Free basic (paid extras)"},url:"https://www.geocaching.com"},
- {n:"Pokémon GO",c:["fisico","familia"],tipo:{es:"Caminar jugando",en:"Walk while playing"},d:{es:"Te hace andar para jugar; se juega en grupo por la calle. Ojo: vende extras.",en:"Makes you walk to play; great in groups outdoors. Note: sells extras."},j:"1+",s:0,cu:1,id:"ES/EN",co:{es:"Gratis (compras dentro)",en:"Free (in-app purchases)"},url:"https://pokemongolive.com"},
- {n:"Just Dance (versión gratis)",c:["fisico","fiesta","familia"],tipo:{es:"Baile",en:"Dance"},d:{es:"Versión gratis en consola con fichas de un solo uso para canciones elegidas; el móvil hace de mando. Solo si tenéis consola.",en:"Free console version with single-use tokens for selected songs; phone works as controller. Console needed."},j:"1-6",s:0,cu:1,id:"ES/EN",co:{es:"Gratis limitado",en:"Limited free"},url:"https://www.ubisoft.com/es-es/game/just-dance"},
- // Fiesta
- {n:"Gartic Phone",c:["fiesta","amigos","familia"],tipo:{es:"Teléfono escacharrado dibujado",en:"Drawing telephone"},d:{es:"Uno escribe una frase, el siguiente la dibuja, el otro describe el dibujo… y la risa final. Desde 4 personas.",en:"One writes, the next draws it, the next describes the drawing… big laughs at the end. 4+ players."},j:"4-30",s:1,cu:0,id:"ES/EN",co:{es:"Gratis",en:"Free"},url:"https://garticphone.com"},
- {n:"skribbl.io",c:["fiesta","amigos"],tipo:{es:"Dibuja y adivina",en:"Draw & guess"},d:{es:"Pictionary en el navegador: sala privada, palabras propias, tiempo y rondas a elegir.",en:"Pictionary in the browser: private room, custom words, choose time and rounds."},j:"2-12",s:1,cu:0,id:"ES/EN",co:{es:"Gratis (anuncios)",en:"Free (ads)"},url:"https://skribbl.io"},
- {n:"JKLM.fun",c:["fiesta","palabras","amigos"],tipo:{es:"Bomba de palabras y preguntas",en:"Word bomb & quiz"},d:{es:"BombParty: di una palabra con la sílaba antes de que explote la bomba (en español). PopSauce: preguntas con imágenes.",en:"BombParty: say a word with the syllable before the bomb blows (Spanish available). PopSauce: picture quiz."},j:"2+",s:1,cu:0,id:"ES/EN",co:{es:"Gratis",en:"Free"},url:"https://jklm.fun"},
- {n:"Codenames Online",c:["fiesta","pareja","amigos","palabras"],tipo:{es:"Palabras en equipo",en:"Team word game"},d:{es:"La versión oficial y gratis del juego de mesa. Sin cuenta: creas sala y mandas el enlace. Modo Duet cooperativo para dos.",en:"Official free version of the board game. No account: create a room and share the link. Co-op Duet mode for two."},j:"2-64",s:1,cu:0,id:"ES/EN",co:{es:"Gratis total",en:"Fully free"},url:"https://codenames.game"},
- {n:"Smash Karts",c:["fiesta","amigos"],tipo:{es:"Carreras de karts con lío",en:"Kart battles"},d:{es:"Batallas de karts en el navegador con partidas privadas. Para echar unas risas rápidas.",en:"Browser kart battles with private matches. Quick laughs."},j:"2-8",s:1,cu:0,id:"EN",co:{es:"Gratis (anuncios)",en:"Free (ads)"},url:"https://smashkarts.io"},
- // Mesa online con amigos
- {n:"Board Game Arena",c:["amigos","familia","pareja","mente"],tipo:{es:"Cientos de juegos de mesa",en:"Hundreds of board games"},d:{es:"Más de 1.000 juegos de mesa de verdad (Carcassonne, 6 nimmt!, Hanabi…), mesas con amigos en tiempo real o por turnos. Algunos juegos solo los puede abrir quien paga, pero entrar es gratis.",en:"1,000+ real board games (Carcassonne, 6 nimmt!, Hanabi…), friend tables live or turn-based. Some games need a premium host to open a table; joining is free."},j:"1-10",s:1,cu:1,id:"ES/EN",co:{es:"Gratis (premium opcional)",en:"Free (optional premium)"},url:"https://boardgamearena.com"},
- {n:"PlayingCards.io",c:["amigos","familia"],tipo:{es:"Mesa virtual de cartas",en:"Virtual card table"},d:{es:"Una mesa con baraja que se comparte por enlace: juega a lo que queráis (brisca, chinchón, mus…) con vuestras reglas.",en:"A shared table with a deck by link: play any card game with your own rules."},j:"2+",s:1,cu:0,id:"EN",co:{es:"Gratis",en:"Free"},url:"https://playingcards.io"},
- {n:"Colonist",c:["amigos","mente"],tipo:{es:"Estrategia tipo Catan",en:"Catan-style strategy"},d:{es:"Comercia, construye pueblos y carreteras. Salas privadas con amigos.",en:"Trade, build settlements and roads. Private rooms with friends."},j:"2-4",s:1,cu:0,id:"EN+",co:{es:"Gratis (extras de pago)",en:"Free (paid extras)"},url:"https://colonist.io"},
- // Pareja
- {n:"Gottman Card Decks",c:["pareja"],tipo:{es:"Cartas de conversación",en:"Conversation cards"},d:{es:"App gratis del Instituto Gottman: más de 1.000 cartas para conoceros mejor, ideas de citas y cómo pedir lo que necesitas. En inglés.",en:"Free Gottman Institute app: 1,000+ cards to know each other, date ideas and how to ask for what you need."},j:"2",s:0,cu:0,id:"EN",co:{es:"Gratis",en:"Free"},url:"https://www.gottman.com/couples/apps/"},
- {n:"Jigsaw Explorer",c:["pareja","familia"],tipo:{es:"Puzles en compañía",en:"Jigsaws together"},d:{es:"Puzles online gratis; en modo multijugador montáis el mismo puzle a la vez. Puedes hacerlo con vuestras fotos.",en:"Free online jigsaws; in multiplayer you build the same puzzle together. Use your own photos."},j:"1+",s:1,cu:0,id:"EN",co:{es:"Gratis (anuncios)",en:"Free (ads)"},url:"https://www.jigsawexplorer.com"}
-];
-var CAT_E = [["todo",null],["mente",{es:"Inteligencia",en:"Intelligence"}],["concentracion",{es:"Concentración",en:"Focus"}],["musica",{es:"Música",en:"Music"}],["crecer",{es:"Crecimiento",en:"Growth"}],["fisico",{es:"Físico",en:"Physical"}],["fiesta",{es:"Fiesta",en:"Party"}],["pareja",{es:"Pareja",en:"Couple"}],["familia",{es:"Familia",en:"Family"}],["amigos",{es:"Online con amigos",en:"Online with friends"}],["palabras",{es:"Palabras",en:"Words"}]];
-
-/* ---------- PRÓXIMOS (propios) ---------- */
-var IDEAS = [
- {n:{es:"Preguntas para conectar (pareja y amigos)",en:"Connection questions"},tipo:{es:"Pareja · conversación",en:"Couple · conversation"},d:{es:"Las 36 preguntas del estudio de Arthur Aron (1997), que acercan a dos personas por tandas cada vez más profundas, en español y dentro de A'LIVE, con turno para cada uno.",en:"The 36 questions from Arthur Aron's 1997 study, in rounds that go deeper, inside A'LIVE with turns."}},
- {n:{es:"Rompecabezas de lógica sin internet",en:"Offline logic puzzles"},tipo:{es:"Inteligencia",en:"Intelligence"},d:{es:"La colección de Simon Tatham es de licencia libre (MIT): se puede meter entera en la app, traducida, sin anuncios y con racha diaria.",en:"Simon Tatham's collection is MIT-licensed: it can live fully inside the app, translated, ad-free, with daily streaks."}},
- {n:{es:"Programar jugando",en:"Coding games"},tipo:{es:"Crecimiento",en:"Growth"},d:{es:"Blockly Games es de código abierto (Apache 2.0): se puede alojar en nuestro servidor para jugar sin salir de A'LIVE.",en:"Blockly Games is open source (Apache 2.0): we can host it on our server."}},
- {n:{es:"Retos de movimiento con racha",en:"Movement streak challenges"},tipo:{es:"Físico · pareja · familia",en:"Physical · couple · family"},d:{es:"Retos cortos de 2-5 minutos (sentadillas, plancha, caminar), uno contra otro o en equipo, conectados con el entrenador y la agenda; sin pedir cuántas flexiones puedes.",en:"Short 2-5 min challenges, head-to-head or team, linked to the trainer and agenda."}},
- {n:{es:"Concurso rápido en español",en:"Quick quiz in Spanish"},tipo:{es:"Fiesta · familia · cultura",en:"Party · family · culture"},d:{es:"Ya está en la sala pero oculto: falta un banco de preguntas propio en español (cultura general, valores, salud práctica).",en:"Already in the room but hidden: needs our own Spanish question bank."}},
- {n:{es:"Adivina la canción entre nosotros",en:"Our own song quiz"},tipo:{es:"Música · fiesta",en:"Music · party"},d:{es:"Sala propia de adivinar canciones con listas que elijamos nosotros (pendiente de ver licencias de música).",en:"Our own song-guessing room with our playlists (music licensing to check)."}}
-];
-
-/* ---------- pintar ---------- */
-function datos(e){
- var h='<div class="datos">';
- h+='<span class="dato">'+t("jug")+': '+esc(e.j)+'</span>';
- if(e.s!==undefined){h+='<span class="dato '+(e.s?'si':'no')+'">'+(e.s?t("sala"):t("sinSala"))+'</span>';
-  h+='<span class="dato">'+(e.cu?t("cuenta")+(L==="es"?" gratis":" (free)"):t("sinCuenta"))+'</span>';
-  h+='<span class="dato">'+t("idioma")+': '+esc(e.id)+'</span>';
-  h+='<span class="dato">'+esc(tx(e.co))+'</span>';}
- return h+'</div>';
+// [id, nombre ES, nombre EN]  (foto: img/n_<id>.webp)
+const DENTRO = [["poquer","Póker A'LIVE","A'LIVE Poker"],["chess","Ajedrez","Chess"],["checkers","Damas","Checkers"],["flightchess","Parchís","Ludo"],["drawguess","Dibujar y adivinar","Draw & Guess"],["werewolf","Hombres lobo","Werewolf"],["battleship","Hundir la flota","Battleship"],["pool","Billar","Pool"],["uno","Cartas de colores","Colour Cards"],["monopoly","Juego de propiedades","Property Game"],["rummikub","Rummy de fichas","Tile Rummy"],["connect4","Conectar cuatro","Connect Four"],["tictactoe","Tres en raya","Tic Tac Toe"],["gomoku","Cinco en raya","Gomoku"],["reversi","Reversi","Reversi"],["go9","Go 9x9","Go 9x9"],["chinesechess","Ajedrez chino","Chinese Chess"],["undercover","¿Quién es el infiltrado?","Who Is the Undercover"],["truthdare","Verdad o reto","Truth or Dare"],["liarsdice","Dados mentirosos","Liar's Dice"],["liarsbar","Bar de mentirosos","Liar's Bar"],["exploding-kittens","Gatitos explosivos","Boom Kittens"],["numberbomb","Número bomba","Number Bomb"],["oldmaid","La mona","Old Maid"],["hearts","Corazones","Hearts"],["blackjack","Blackjack","Blackjack"],["davinci","Código Davinci","Davinci Code"],["sudoku","Sudoku","Sudoku"],["twentyfour","El 24","24 Game"],["minesweeper","Buscaminas","Minesweeper"],["2048","2048","2048"],["sheeptile","Ovejas","Sheep Tile"],["snakebattle","Serpientes","Snake Battle"],["suikabattle","Sandías","Suika"],["mahjong-sichuan","Mahjong","Mahjong"],["bigtwo","Big Two","Big Two"],["doudizhu","Dou Dizhu","Dou Dizhu"],["guandan","Guandan","Guandan"],["paodekuai","Paodekuai","Run Fast"],["sanguo","Tres reinos","Three Kingdoms"]];
+// [foto, nombre, enlace]
+const FUERA = [["gartic","Gartic Phone","https://garticphone.com"],["codenames","Codenames","https://codenames.game"],["skribbl","skribbl.io","https://skribbl.io"],["jklm","JKLM (BombParty)","https://jklm.fun"],["bga","Board Game Arena","https://boardgamearena.com"],["playingcards","PlayingCards.io","https://playingcards.io"],["colonist","Colonist","https://colonist.io"],["smashkarts","Smash Karts","https://smashkarts.io"],["lichess","Lichess","https://lichess.org"],["tatham","Puzles de lógica","https://www.chiark.greenend.org.uk/~sgtatham/puzzles/"],["contexto","Contexto","https://contexto.me"],["zetamac","Zetamac","https://arithmetic.zetamac.com"],["humanbenchmark","Human Benchmark","https://humanbenchmark.com"],["monkeytype","Monkeytype","https://monkeytype.com"],["musiclab","Chrome Music Lab","https://musiclab.chromeexperiments.com"],["songtrivia","SongTrivia","https://songtrivia2.io"],["teoria","teoría.com","https://www.teoria.com"],["musictheory","musictheory.net","https://www.musictheory.net/exercises"],["musicca","Musicca","https://www.musicca.com/ear-training-exercises"],["blockly","Blockly Games","https://blockly.games/?lang=es"],["seterra","Seterra","https://www.geoguessr.com/seterra"],["badnews","Bad News","https://www.getbadnews.com"],["duolingo","Duolingo","https://www.duolingo.com"],["geocaching","Geocaching","https://www.geocaching.com"],["gottman","Gottman Card Decks","https://www.gottman.com/couples/apps/"]];
+const IDEAS = {
+  es:["Preguntas para conectar (las 36 del estudio de Arthur Aron, 1997), por tandas y con turnos, para pareja y amigos.","Rompecabezas de lógica dentro de la app y sin internet (la colección de Simon Tatham es de licencia libre).","Programar jugando alojado en nuestro servidor (Blockly Games, código abierto).","Retos de movimiento con racha, en pareja o en familia, unidos al entrenador y a la agenda.","Concurso rápido en español con preguntas propias.","Adivina la canción entre nosotros (revisar licencias de música)."],
+  en:["Connection questions (Arthur Aron's 36, 1997), in rounds with turns, for couples and friends.","Logic puzzles inside the app, offline (Simon Tatham's collection is freely licensed).","Coding games hosted on our server (Blockly Games, open source).","Movement streak challenges for couples or family, linked to the trainer and agenda.","Quick quiz in Spanish with our own questions.","Our own song quiz (check music licences)."]
+};
+let L = "es"; try { const g = localStorage.getItem("alive-idioma"); if (g === "en" || g === "es") L = g; } catch (e) {}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tile = (img, nom, url, fuera) => `<a class="t" href="${esc(url)}"${fuera ? ' target="_blank" rel="noopener noreferrer"' : ''}><img src="img/${esc(img)}.webp" alt="" loading="lazy" width="360" height="360"><span>${esc(nom)}</span></a>`;
+function pintar() {
+  document.documentElement.lang = L;
+  for (const k in TX[L]) { const n = document.getElementById(k); if (n) n.textContent = TX[L][k]; }
+  document.getElementById("gDentro").innerHTML = DENTRO.map(([id, es, en]) =>
+    tile("n_" + id, L === "es" ? es : en, id === "poquer" ? SALA + "poquer/" : SALA + "?juego=" + encodeURIComponent(id), false)).join("");
+  document.getElementById("gFuera").innerHTML = FUERA.map(([img, nom, url]) => tile(img, nom, url, true)).join("");
+  document.getElementById("lIdeas").innerHTML = IDEAS[L].map(i => `<li>${esc(i)}</li>`).join("");
 }
-function tarjeta(e,externo){
- return '<article class="card"><span class="tipo">'+esc(tx(e.tipo))+'</span><h3>'+esc(tx(e.n))+'</h3><p>'+esc(tx(e.d))+'</p>'+(e.j?datos(e):'')+
-  (e.url?'<a class="ir'+(externo?' ext':'')+'" href="'+esc(e.url)+'"'+(externo?' target="_blank" rel="noopener noreferrer"':'')+'>'+(externo?t("abrirFuera"):t("abrir"))+' →</a>':'')+'</article>';
-}
-var filtroN="todo", filtroE="todo";
-function chips(el,lista,act,fn){
- el.innerHTML=lista.map(function(c){return '<button type="button" data-c="'+c[0]+'" class="'+(c[0]===act?'on':'')+'">'+esc(c[1]?tx(c[1]):t("todo"))+'</button>'}).join('');
- el.onclick=function(ev){var b=ev.target.closest("button");if(b){fn(b.getAttribute("data-c"));}};
-}
-function pintar(){
- document.documentElement.lang=L;
- document.querySelectorAll("[data-t]").forEach(function(n){var k=n.getAttribute("data-t");if(k.indexOf("aviso")===0)n.innerHTML=t(k);else n.textContent=t(k)});
- document.getElementById("gridPrincipales").innerHTML=PRINCIPALES.map(function(e){return tarjeta(e,false)}).join('');
- var cn=[["todo",null]].concat(Object.keys(CAT_N).map(function(k){return[k,CAT_N[k]]}));
- chips(document.getElementById("chipsNuestros"),cn,filtroN,function(c){filtroN=c;pintar()});
- document.getElementById("listaNuestros").innerHTML=NUESTROS.filter(function(g){return filtroN==="todo"||g[2]===filtroN}).map(function(g){return '<li>'+esc(g[0])+'<span>'+esc(tx(CAT_N[g[2]]))+' · '+esc(g[1])+'</span></li>'}).join('');
- chips(document.getElementById("chipsExternos"),CAT_E,filtroE,function(c){filtroE=c;pintar()});
- document.getElementById("gridExternos").innerHTML=EXT.filter(function(e){return filtroE==="todo"||e.c.indexOf(filtroE)>=0}).map(function(e){return tarjeta(e,true)}).join('');
- document.getElementById("gridIdeas").innerHTML=IDEAS.map(function(e){return tarjeta(e,false)}).join('');
-}
-document.querySelector("nav.tabs").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;
- document.querySelectorAll("nav.tabs button").forEach(function(x){x.classList.toggle("on",x===b)});
- ["nuestros","externos","ideas"].forEach(function(id){document.getElementById(id).classList.toggle("oculto",id!==b.getAttribute("data-tab"))});window.scrollTo(0,0)};
-document.getElementById("btnIdioma").onclick=function(){L=(L==="es"?"en":"es");try{localStorage.setItem("alive-idioma",L)}catch(e){}pintar()};
+document.getElementById("btnIdioma").addEventListener("click", () => { L = L === "es" ? "en" : "es"; try { localStorage.setItem("alive-idioma", L); } catch (e) {} pintar(); });
 pintar();
+}
 </script>
 </body>
 </html>

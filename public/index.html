@@ -1144,5 +1144,7 @@ if (sessionStorage.getItem('_returnFromGame')) {
 })();
 </script>
 <script type="module" src="/js/alive-registro.js"></script>
+<script>/* A'LIVE: ?juego=<id> desde el catálogo abre ese juego elegido */
+(function(){try{var j=new URLSearchParams(location.search).get('juego');if(!j||!/^[a-z0-9-]+$/.test(j)||!window.gameCatalog||!window.gameCatalog.byId(j))return;localStorage.setItem('gn_last_game',j);if(typeof renderLastGame==='function')renderLastGame();var c=document.getElementById('lastGameChip');if(c&&c.onclick)c.onclick();}catch(e){}})();</script>
 </body>
 </html>
