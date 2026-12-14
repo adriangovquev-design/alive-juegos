@@ -255,7 +255,7 @@ function pintarVivo() {
       <button class="${pausa ? 'b-verde' : 'b-plano'}" data-a="pausa">${pausa ? '▶ Seguir' : '⏸ Pausa'}</button></div>
     <div class="br-stats">
       <div><span>${v.tipo === 'torneo' ? 'Entrada + recompras' : 'Invertido'}</span><b>${(+v.invertido).toLocaleString('es-ES')} ${esc(sim(m))}</b><small>${v.recompras.length > 1 ? v.recompras.length + ' veces' : ''}</small></div>
-      <div><span>Fichas ahora</span><b>${ult == null ? '—' : ult.toLocaleString('es-ES')}</b><small class="${cls(res)}">${res == null ? '' : (res > 0 ? '+' : '') + res.toLocaleString('es-ES') + ' ' + esc(m)}</small></div>
+      <div><span>Fichas ahora</span><b>${ult == null ? '—' : ult.toLocaleString('es-ES')}</b><small class="${cls(res)}">${res == null ? '' : (res > 0 ? '+' : '') + res.toLocaleString('es-ES') + ' ' + esc(sim(m))}</small></div>
       <div><span>Gastos</span><b>${D.gastosDe(v).toLocaleString('es-ES')} ${esc(sim(m))}</b></div>
       <div><span>Apuntes de fichas</span><b>${v.stacks.length}</b></div>
     </div>

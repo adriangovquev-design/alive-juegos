@@ -16,6 +16,7 @@ export const EMOTES = { tomate: ['🍅', 'splat'], huevo: ['🥚', 'splat'], cer
   pez: ['🐟', 'flota'], tiburon: ['🦈', 'muerde'], gallina: ['🐔', 'salta'], trofeo: ['🏆', 'brilla'],
   dinero: ['🤑', 'salta'], payaso: ['🤡', 'salta'], fiesta: ['🥳', 'brilla'], explota: ['🤯', 'tiembla'], billetes: ['💸', 'flota'], cien: ['💯', 'late'] };
 const SIN_ANIMAR = new Set(['huevo', 'gallina']);
+const FIJO = new Set(['pez', 'tiburon']); // en el selector, imagen fija: su animación entra y sale del cuadro y a ratos no se ve
 // Dibujo del emoticono: imagen animada si la hay (con el emoji de texto como respaldo si no carga).
 const dibujo = (k, cls = '') => SIN_ANIMAR.has(k) ? `<span class="emo-txt ${cls}">${EMOTES[k][0]}</span>`
   : `<img class="emo-img ${cls}" src="emotes/${k}.webp" alt="${EMOTES[k][0]}" draggable="false" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'emo-txt',textContent:this.alt}))">`;
@@ -66,6 +67,7 @@ function recibir(d) {
     case 'kicked': aviso('Te han sacado de la mesa'); dejar(); break;
     case 'emote': mostrarEmote(d); break;
     case 'cash_cobrado': aviso('Te levantas con ' + yuan(d.importe) + ': vuelve a tu cartera', 3500); localStorage.removeItem(CLAVE); sala = null; est = null; manoActual = null; salir = true; try { ws && ws.close(); } catch {} ws = null; pintarLobby(); setTimeout(() => { if (!sala && $('#o-niv', raiz)) pintarLobby(); }, 1800); break;
+    case 'cash_cobro_pendiente': aviso((d.motivo === 'reinicio' ? 'El servidor se reinicia: te levantamos con ' : 'Cobrando ') + yuan(d.importe) + '… (tu cartera lo confirma en un momento)', 4000); break;
     case 'cash_recarga': aviso('Recompra de ' + yuan(d.importe) + ': entra en la siguiente mano'); break;
     case 'error': registrar('juego_error', { code: d.code, msg: d.message }); if (d.code === 'CASH_TICKET' && unirCon.codigo && !cashPendiente) { aviso('Es una mesa de dinero: elige tu entrada'); pedirNivelDe(unirCon.codigo); unirCon.codigo = null; break; }
       if (d.code === 'CASH_POCOS') { pintarEstadoCash(d.message); break; }
@@ -355,7 +357,7 @@ function dejar() {
 function elegirEmote(destino) {
   const quien = destino >= 0 ? nombreDe(destino) : 'toda la mesa';
   const h = hoja(`<h3>${destino >= 0 ? 'Lanzar a ' + esc(quien) : 'Para toda la mesa'}</h3>
-    <div class="emote-grid">${Object.keys(EMOTES).map(k => `<button data-e="${k}">${dibujo(k)}</button>`).join('')}</div>
+    <div class="emote-grid">${Object.keys(EMOTES).map(k => `<button data-e="${k}">${FIJO.has(k) ? `<img class="emo-img" src="emotes/fijo/${k}.webp" alt="${EMOTES[k][0]}" draggable="false">` : dibujo(k)}</button>`).join('')}</div>
     <div class="frases-grid">${Object.entries(FRASES).map(([k, f]) => `<button data-e="${k}">${f}</button>`).join('')}</div>
     <small class="sub">Toca a un jugador en la mesa para lanzarle algo solo a él.</small>
     <small class="sub credito">Emoticonos animados: Noto Emoji Animation (Google), CC BY 4.0.</small>`);

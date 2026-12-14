@@ -99,6 +99,22 @@ export function calcularVarianza({ winrate, desviacion, manos, bankroll = 0 }) {
     ruina: bankroll > 0 ? (winrate <= 0 ? 1 : Math.exp(-2 * winrate * bankroll / (desviacion * desviacion))) : null };
 }
 
+// Rake (Adrián 14-dic 15:55): cuánto se lleva la sala. Por mano (porcentaje del bote con tope y «sin flop no hay rake»)
+// y en el tiempo (manos por hora, horas al mes), en dinero y en bb/100. Sin datos inventados de ninguna sala: todo editable.
+export function calcularRake({ bote, porcentaje, tope = 0, sinFlop = false, hayFlop = true }) {
+  if (sinFlop && !hayFlop) return 0;
+  const r = bote * porcentaje / 100;
+  return tope > 0 ? Math.min(r, tope) : r;
+}
+export function calcularRakeTiempo({ boteMedio, porcentaje, tope = 0, pctConFlop = 100, sinFlop = true, manosHora, horasMes, bb, jugadores = 1 }) {
+  const conFlop = sinFlop ? pctConFlop / 100 : 1;
+  const porMano = calcularRake({ bote: boteMedio, porcentaje, tope }) * conFlop;          // media por mano jugada en la mesa
+  const porHora = porMano * manosHora, porMes = porHora * horasMes;
+  const tuyo = jugadores > 0 ? 1 / jugadores : 1;                                          // parte que pagas tú (a partes iguales)
+  return { porMano, porHora, porMes, tuyoHora: porHora * tuyo, tuyoMes: porMes * tuyo, bb100: bb > 0 ? porMano * 100 / bb : null, bb100Tuyo: bb > 0 ? porMano * 100 / bb * tuyo : null };
+}
+const rk = { bote: 400, porcentaje: 5, tope: 0, sinFlop: true, hayFlop: true, boteMedio: 300, pctConFlop: 60, manosHora: 60, horasMes: 40, bb: 20, jugadores: 8, rakeback: 0 };
+
 const VARIANTES = [[2, "Hold'em"], [4, 'Omaha 4'], [5, 'Omaha 5'], [6, 'Omaha 6']];
 const pr = { jugadores: 50, entrada: 30, comision: 10, pagados: 7, primero: 30, redondeo: 5 };
 const va = { winrate: 5, desviacion: 90, manos: 50000, bankroll: 3000 };
@@ -109,11 +125,11 @@ export function pintarCalculadoras(volver) {
   volverA = volver;
   scrollTo(0, 0); raiz.innerHTML = `<div class="vista">
     <div class="cab"><button class="ico b-plano" data-a="volver">‹</button><h1>Calculadoras</h1><span style="width:42px"></span></div>
-    <div class="seg seg-calc"><button data-p="equity">Equity</button><button data-p="icm">ICM y pacto</button><button data-p="premios">Premios</button><button data-p="varianza">Varianza</button></div>
+    <div class="seg seg-calc"><button data-p="equity">Equity</button><button data-p="icm">ICM y pacto</button><button data-p="premios">Premios</button><button data-p="varianza">Varianza</button><button data-p="rake">Rake</button></div>
     <div id="calc"></div></div>`;
   raiz.querySelectorAll('[data-p]').forEach(b => { b.classList.toggle('on', b.dataset.p === pestana); b.onclick = () => { pestana = b.dataset.p; pintarCalculadoras(volverA); }; });
   raiz.querySelector('[data-a=volver]').onclick = () => volverA();
-  ({ equity: pintaEquity, icm: pintaICM, premios: pintaPremios, varianza: pintaVarianza })[pestana]();
+  ({ equity: pintaEquity, icm: pintaICM, premios: pintaPremios, varianza: pintaVarianza, rake: pintaRake })[pestana]();
 }
 
 const usadas = salvo => [...eq.board, ...eq.manos.filter(m => m !== salvo).flat()].filter(Boolean);
@@ -122,7 +138,7 @@ function pintaEquity() {
   c.innerHTML = `<div class="seg seg-var">${VARIANTES.map(([n, t]) => `<button data-k="${n}" class="${n === k ? 'on' : ''}">${t}</button>`).join('')}</div>
     <div class="panel"><b>Manos</b><div class="cal-manos">${eq.manos.map((m, i) => `<div class="cal-mano"><button class="cal-cartas ${k > 2 ? 'omaha' : ''}" data-m="${i}">${m.length ? m.map(x => htmlCarta(x)).join('') : '<span class="cal-azar">🎲 Al azar</span>'}</button><span class="cal-pct" id="pc-${i}"></span>${eq.manos.length > 2 ? `<button class="b-plano b-chico" data-q="${i}">✕</button>` : ''}</div>`).join('')}</div>
       ${eq.manos.length < 6 ? '<button class="b-plano b-chico" data-a="mas">＋ Añadir mano</button>' : ''}</div>
-    <div class="panel"><b>Board</b><button class="cal-cartas cal-board" data-a="board">${[0, 1, 2, 3, 4].map(i => htmlCarta(eq.board[i] || null)).join('')}</button></div>
+    <div class="panel"><b>Board</b><button class="cal-cartas cal-board" data-a="board" aria-label="Board">${[0, 1, 2, 3, 4].map(i => htmlCarta(eq.board[i] || null)).join('')}</button></div>
     <button class="b-oro" data-a="calc" style="padding:15px">Calcular</button><p class="sub" id="cal-nota" style="text-align:center">${k > 2 ? 'Omaha: cada mano usa exactamente 2 de sus cartas y 3 del board.' : ''}</p>`;
   c.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { if (+b.dataset.k === k) return; eq.k = +b.dataset.k; eq.manos = eq.manos.map(() => []); pintaEquity(); });
   c.querySelectorAll('[data-m]').forEach(b => b.onclick = async () => { const i = +b.dataset.m; const r = await elegirCartas({ titulo: 'Mano ' + (i + 1) + ` (${k} cartas)`, cuantas: k, usadas: usadas(eq.manos[i]), actuales: eq.manos[i], permitirVacio: true, validos: [0, k] }); if (r) { if (r.length && r.length !== k) return aviso(`Cada mano lleva ${k} cartas`); eq.manos[i] = r; pintaEquity(); } });
@@ -207,5 +223,39 @@ function pintaVarianza() {
       <div><span>95 % de las veces</span><b>${bb(r.i95[0])} a ${bb(r.i95[1])}</b></div><div><span>Acabar perdiendo</span><b>${pc(r.pPerder)}</b></div>
       ${r.ruina !== null ? `<div><span>Riesgo de arruinarte con ${Math.round(va.bankroll).toLocaleString('es-ES')} bb</span><b class="${r.ruina > 0.05 ? 'menos' : 'mas'}">${pc(r.ruina)}</b></div>` : ''}</div>
       <small class="sub">Líneas finas: 5 recorridos posibles al azar. Zona oscura: 70 %; clara: 95 %.</small>`;
+  };
+}
+
+function pintaRake() {
+  const c = $('#calc', raiz);
+  const ch = (id, on) => `<label class="cal-check"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}> `;
+  c.innerHTML = `<div class="panel"><b>Una mano</b>
+      <div class="fila"><label>Bote<input id="rk-b" inputmode="decimal" value="${rk.bote}"></label><label>Rake (%)<input id="rk-p" inputmode="decimal" value="${rk.porcentaje}"></label><label>Tope (0 = sin tope)<input id="rk-t" inputmode="decimal" value="${rk.tope}"></label></div>
+      <div class="fila">${ch('rk-sf', rk.sinFlop)}Sin flop no hay rake</label>${ch('rk-hf', rk.hayFlop)}Hubo flop</label></div>
+      <div class="panel" id="rk-mano"></div></div>
+    <div class="panel"><b>En el tiempo</b>
+      <div class="fila"><label>Bote medio<input id="rk-bm" inputmode="decimal" value="${rk.boteMedio}"></label><label>Manos con flop (%)<input id="rk-cf" inputmode="decimal" value="${rk.pctConFlop}"></label></div>
+      <div class="fila"><label>Manos por hora<input id="rk-mh" inputmode="numeric" value="${rk.manosHora}"></label><label>Horas al mes<input id="rk-hm" inputmode="numeric" value="${rk.horasMes}"></label></div>
+      <div class="fila"><label>Ciega grande (bb)<input id="rk-bb" inputmode="decimal" value="${rk.bb}"></label><label>Jugadores en la mesa<input id="rk-j" inputmode="numeric" value="${rk.jugadores}"></label><label>Rakeback (%)<input id="rk-rb" inputmode="decimal" value="${rk.rakeback}"></label></div>
+      <button class="b-oro" data-a="rk">Calcular</button></div>
+    <div class="panel" id="rk-res" hidden></div>
+    <p class="sub">Pon el % y el tope de tu sala (cada sala y cada nivel tiene los suyos). «Tu parte» reparte el rake a partes iguales entre los de la mesa; quien más botes gana, más paga.</p>`;
+  const n = id => +String($(id, c).value).replace(/\s/g, '').replace(',', '.') || 0;
+  const dinero = x => (Math.round(x * 100) / 100).toLocaleString('es-ES', { maximumFractionDigits: 2 });
+  const mano = () => {
+    Object.assign(rk, { bote: n('#rk-b'), porcentaje: n('#rk-p'), tope: n('#rk-t'), sinFlop: $('#rk-sf', c).checked, hayFlop: $('#rk-hf', c).checked });
+    const r = calcularRake(rk); const conTope = rk.tope > 0 && rk.bote * rk.porcentaje / 100 > rk.tope;
+    $('#rk-mano', c).innerHTML = `<div class="va-datos"><div><span>Rake de esta mano</span><b class="menos">${dinero(r)}</b></div><div><span>Se queda el ganador</span><b class="mas">${dinero(rk.bote - r)}</b></div>
+      <div><span>Rake real del bote</span><b>${rk.bote > 0 ? (r / rk.bote * 100).toFixed(1).replace('.', ',') + ' %' : '—'}</b></div>${conTope ? '<div><span>Aviso</span><b>ha llegado al tope</b></div>' : ''}</div>`;
+  };
+  c.querySelectorAll('#rk-b, #rk-p, #rk-t, #rk-sf, #rk-hf').forEach(x => x.oninput = mano); mano();
+  c.querySelector('[data-a=rk]').onclick = () => {
+    Object.assign(rk, { boteMedio: n('#rk-bm'), pctConFlop: Math.min(100, n('#rk-cf')), manosHora: n('#rk-mh'), horasMes: n('#rk-hm'), bb: n('#rk-bb'), jugadores: Math.max(1, Math.round(n('#rk-j'))), rakeback: Math.min(100, n('#rk-rb')) });
+    if (!(rk.boteMedio > 0 && rk.manosHora > 0)) return aviso('Pon el bote medio y las manos por hora');
+    const t = calcularRakeTiempo({ ...rk, sinFlop: rk.sinFlop }); const rb = 1 - rk.rakeback / 100; const d = $('#rk-res', c); d.hidden = false;
+    d.innerHTML = `<div class="va-datos"><div><span>Rake por mano (media)</span><b>${dinero(t.porMano)}</b></div><div><span>La mesa paga por hora</span><b class="menos">${dinero(t.porHora)}</b></div>
+      <div><span>La mesa paga al mes</span><b class="menos">${dinero(t.porMes)}</b></div><div><span>Tu parte por hora</span><b class="menos">${dinero(t.tuyoHora * rb)}</b></div>
+      <div><span>Tu parte al mes</span><b class="menos">${dinero(t.tuyoMes * rb)}</b></div>${t.bb100 != null ? `<div><span>Rake de la mesa</span><b>${t.bb100.toFixed(1).replace('.', ',')} bb/100</b></div><div><span>Tu parte</span><b>${(t.bb100Tuyo * rb).toFixed(1).replace('.', ',')} bb/100</b></div>` : ''}
+      ${rk.rakeback ? `<div><span>Te devuelven al mes (rakeback)</span><b class="mas">${dinero(t.tuyoMes * rk.rakeback / 100)}</b></div>` : ''}</div>`;
   };
 }

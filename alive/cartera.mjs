@@ -25,7 +25,14 @@ export const NIVELES = { // en yuanes (¥) de juego (Adrián 14-dic 10:55: todo 
 export const MAX_ASIENTOS = 8;
 
 export class Cartera {
-  constructor(state) { this.s = state.storage; }
+  constructor(state, opciones = {}) { this.s = state.storage; this.caducaEntrada = opciones.caducaEntrada || 10 * 60e3; }
+  // Entradas pedidas y nunca usadas (la conexión se cortó antes de sentarse): pasados 10 min se devuelven solas.
+  // Va en la misma cola que «marcar_ticket»: si se devuelve antes, marcar dice «no válida» y nadie se sienta con ella.
+  async caducarEntradas(u) {
+    const lim = Date.now() - this.caducaEntrada;
+    for (const t of (await this.s.list({ prefix: 't:' })).values()) if (!t.cerrado && !t.sentado && t.en < lim && (!u || t.u === u))
+      await this.fetch(new Request('https://cartera/', { method: 'POST', body: JSON.stringify({ op: 'cobro', ticket: t.id, importe: t.importe, por: 'devolución automática: entrada sin usar' }) }));
+  }
   async ajustes() { return (await this.s.get('ajustes')) || { diario: 10000 }; }
   async cuenta(u) { return (await this.s.get('c:' + u)) || { saldo: 0, relleno: null, congelada: false, enMesa: 0 }; }
   async mov(u, tipo, importe, saldo, detalle, por) {
@@ -46,6 +53,7 @@ export class Cartera {
     const u = typeof b.usuario === 'string' && /^[\w.-]{1,40}$/.test(b.usuario) ? b.usuario : null;
     switch (b.op) {
       case 'ver': {
+        if (u) await this.caducarEntradas(u);
         if (!u) return R({ error: 'usuario' }, 400);
         const c = await this.rellenar(u), a = await this.ajustes();
         const peticiones = [...(await this.s.list({ prefix: 'p:' })).values()].filter(p => p.u === u).sort((x, y) => y.en - x.en).slice(0, 10);
@@ -62,6 +70,7 @@ export class Cartera {
       }
       case 'sentarse': {
         if (!u) return R({ error: 'usuario' }, 400);
+        await this.caducarEntradas(u);
         const n = NIVELES[b.nivel]; if (!n) return R({ error: 'Mesa no válida' }, 400);
         const imp = entero(b.importe, n.min, n.max); if (imp === null) return R({ error: `La entrada en ${n.nombre} es de ${n.min} a ${n.max} ¥` }, 400);
         const c = await this.rellenar(u);
@@ -77,9 +86,21 @@ export class Cartera {
         if (t.sentado) return R({ error: 'Ticket ya usado' }, 409);
         t.sentado = true; t.sentadoEn = Date.now(); await this.s.put('t:' + t.id, t); return R({ ok: true });
       }
+      case 'mesa_estado': { // el servidor de juegos apunta la última cifra conocida de cada entrada sentada (para reconciliar tras un reinicio)
+        const f = b.fichas && typeof b.fichas === 'object' ? Object.entries(b.fichas).slice(0, 200) : [];
+        const cambios = {}; const ahora = Date.now();
+        for (const [id, v] of f) { const t = await this.s.get('t:' + id); const n = entero(v, 0, MAX); if (t && t.sentado && !t.cerrado && n !== null && t.ultimo !== n) cambios['t:' + id] = { ...t, ultimo: n, ultimoEn: ahora }; }
+        if (Object.keys(cambios).length) await this.s.put(cambios);
+        return R({ ok: true, n: Object.keys(cambios).length });
+      }
       case 'cobro': { // lo pide el servidor de juegos (firma comprobada por el Worker) al levantarse el jugador
         const t = await this.s.get('t:' + b.ticket); if (!t) return R({ error: 'Ticket desconocido' }, 404);
-        if (t.cerrado) return R({ ok: true, repetido: true, importe: t.cobro });
+        if (t.cerrado) { // ya cobrado: el mismo pago es un reintento; otro importe es una anomalía y se avisa al administrador
+          const otro = entero(b.importe, 0, MAX);
+          if (otro !== null && otro !== t.cobro) { const al = { id: nuevoId('al'), tipo: 'cobro_distinto', ticket: t.id, u: t.u, cobrado: t.cobro, pedido: otro, por: texto(b.por, 60) || 'servidor de juegos', en: Date.now(), vista: false };
+            await this.s.put('al:' + al.id, al); return R({ error: 'Esa entrada ya se cobró con otro importe: aviso al administrador', alerta: al.id, importe: t.cobro }, 409); }
+          return R({ ok: true, repetido: true, importe: t.cobro });
+        }
         const imp = entero(b.importe, 0, MAX); if (imp === null) return R({ error: 'Importe no válido' }, 400);
         const c = await this.cuenta(t.u); c.saldo += imp; c.enMesa = Math.max(0, (c.enMesa || 0) - t.importe);
         t.cerrado = true; t.cobro = imp; t.cerradoEn = Date.now(); t.por = b.por || 'servidor de juegos';
@@ -89,12 +110,14 @@ export class Cartera {
       }
       // ----- Administrador (el Worker comprueba que quien llama es administrador) -----
       case 'admin_ver': {
+        await this.caducarEntradas(null);
         const a = await this.ajustes();
         const cuentas = [...(await this.s.list({ prefix: 'c:' })).entries()].map(([k, v]) => ({ u: k.slice(2), ...v })).sort((x, y) => x.u.localeCompare(y.u));
         const peticiones = [...(await this.s.list({ prefix: 'p:' })).values()].sort((x, y) => (x.estado === 'pendiente' ? 0 : 1) - (y.estado === 'pendiente' ? 0 : 1) || y.en - x.en).slice(0, 60);
         const mesas = [...(await this.s.list({ prefix: 't:' })).values()].filter(t => !t.cerrado).sort((x, y) => y.en - x.en);
         const movimientos = [...(await this.s.list({ prefix: 'm:', reverse: true, limit: 80 })).values()];
-        return R({ ajustes: a, cuentas, peticiones, mesas, movimientos, niveles: NIVELES });
+        const alertas = [...(await this.s.list({ prefix: 'al:', reverse: true, limit: 50 })).values()];
+        return R({ ajustes: a, cuentas, peticiones, mesas, movimientos, alertas, niveles: NIVELES });
       }
       case 'admin': {
         const por = texto(b.por, 40) || 'admin';
@@ -122,6 +145,7 @@ export class Cartera {
           const d = entero(b.diario, 0, 1e7); if (d === null) return R({ error: 'Diario no válido' }, 400);
           await this.s.put('ajustes', { ...(await this.ajustes()), diario: d }); return R({ ok: true, diario: d });
         }
+        if (b.accion === 'alerta_vista') { const al = await this.s.get('al:' + b.id); if (!al) return R({ error: 'Alerta no encontrada' }, 404); al.vista = true; al.vistaPor = por; await this.s.put('al:' + al.id, al); return R({ ok: true }); }
         if (b.accion === 'cerrar_mesa') { // mesa colgada (servidor caído): el admin decide cuánto devolver
           const t = await this.s.get('t:' + b.ticket); if (!t || t.cerrado) return R({ error: 'Mesa no abierta' }, 404);
           return this.fetch(new Request('https://cartera/', { method: 'POST', body: JSON.stringify({ op: 'cobro', ticket: t.id, importe: b.importe, por: por + ' (cierre manual)' }) }));

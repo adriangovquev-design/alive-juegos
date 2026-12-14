@@ -31,32 +31,54 @@ const limpio = v => { // lista cerrada de campos; valores cortos; nada de objeto
 };
 const plataforma = () => { const u = navigator.userAgent; return /iPhone|iPad/.test(u) ? 'ios' : /Android/.test(u) ? 'android' : /Windows/.test(u) ? 'windows' : /Mac/.test(u) ? 'mac' : /Linux/.test(u) ? 'linux' : 'otra'; };
 export function cambiarUsuario() {} // el usuario lo pone el servidor a partir de la sesión
+// Revisión ChatGPT R1/R5 (14-dic): identidad separada de la cola. Cada apunte guarda en «q» quién tenía la sesión al apuntarlo
+// ('' = sin sesión); solo se manda con la ficha de esa misma persona, y los de sin sesión van sin ficha (servidor: «anonimo»).
+const leerSesion = () => { try { const s = JSON.parse(localStorage.getItem('alive-juegos-sesion') || 'null'); return s && typeof s.ficha === 'string' ? s.ficha : ''; } catch { return ''; } };
+const usuarioDe = f => (f ? String(f).split('.')[0] : '');
 export function registrar(tipo, datos) {
   const firma = tipo + '|' + (datos && (datos.msg || datos.que || datos.code || '')), ahora = Date.now(), r = repes.get(firma) || { n: 0, t: ahora };
   if (ahora - r.t > 60000) { r.n = 0; r.t = ahora; } r.n++; repes.set(firma, r); if (repes.size > 200) repes.clear();
   if (r.n > 5 && /error|lento|excepcion|sin_conexion|sin_traducir/.test(tipo)) return;
-  cola.push({ a: ambito, id: sesion + '.' + ahora.toString(36) + Math.random().toString(36).slice(2, 6), t: ahora, s: sesion, v: VERSION, tipo: String(tipo).replace(/[^a-z_]/g, '').slice(0, 30), d: limpio(datos), red: navigator.onLine ? 1 : 0 });
+  cola.push({ a: ambito, id: sesion + '.' + ahora.toString(36) + Math.random().toString(36).slice(2, 6), t: ahora, s: sesion, v: VERSION, tipo: String(tipo).replace(/[^a-z_]/g, '').slice(0, 30), d: limpio(datos), red: navigator.onLine ? 1 : 0, q: usuarioDe(leerSesion()) });
   guardar();
 }
-const ficha = () => { try { const s = JSON.parse(localStorage.getItem('alive-juegos-sesion') || 'null'); return s && s.ficha; } catch { return null; } };
-function lote() { const l = []; let n = 30; for (const a of cola) { const t = JSON.stringify(a).length + 1; if (n + t > LOTE_BYTES || l.length >= 200) break; l.push(a); n += t; } return l; }
+// Lote de una sola persona (q), por tamaño; «q» no se manda (el servidor decide quién es por la ficha).
+function lote(q) { const l = []; let n = 30; for (const a of cola) { if ((a.q || '') !== q) continue; const { q: _, ...b } = a; const t = JSON.stringify(b).length + 1; if (n + t > LOTE_BYTES || l.length >= 200) break; l.push(b); n += t; } return l; }
+const atras = () => { espera = Math.min(espera ? espera * 2 : 5000, 300000); proximo = Date.now() + espera; };
+// Contador de perdidos: se toma el número, se pone a 0 y se guarda ANTES de apuntarlo; si al apuntarlo se recorta la cola,
+// esos nuevos perdidos se suman al contador (ya a 0) y no se borran.
+function emitirPerdidos() {
+  if (!perdidos) return;
+  const n = perdidos; perdidos = 0; try { localStorage.setItem(CLAVE + '-perdidos', '0'); } catch {}
+  registrar('perdidos', { n });
+}
+// Manda un lote de la persona q (con su ficha) o de sin sesión (q === '', sin ficha). true = todo el lote resuelto.
+async function mandar(q, f, salida) {
+  const l = lote(q); if (!l.length) return true;
+  const cab = { 'content-type': 'text/plain' }; if (q && f) cab.authorization = 'Bearer ' + f;
+  const r = await fetch(base + '/api/alive/registro', { method: 'POST', headers: cab, body: JSON.stringify({ apuntes: l }), keepalive: !!salida });
+  if (!r.ok) throw new Error('HTTP ' + r.status); // 503, 429…: nada confirmado, no se borra nada
+  const d = await r.json();
+  if (!d || !Array.isArray(d.ack)) throw new Error('protocolo'); // sin «ack»: no se borra nada
+  const arr = x => (Array.isArray(x) ? x : []);
+  const mios = new Set(l.map(a => a.id)), ack = new Set(arr(d.ack)), malos = new Set(arr(d.rechazados).concat(arr(d.descartados)).filter(id => mios.has(id) && !ack.has(id)));
+  // Solo se borran los ID que el servidor nombra (guardados, inválidos o sin sitio); los inválidos y sin sitio cuentan como perdidos.
+  const quitar = new Set([...ack, ...malos].filter(id => mios.has(id)));
+  cola = cola.filter(a => !quitar.has(a.id)); perder(malos.size); guardar();
+  return quitar.size === l.length;
+}
 export async function enviar(salida = false) {
-  if (!cola.length || !base || !navigator.onLine) return;
-  if (perdidos) registrar('perdidos', { n: perdidos }), perdidos = 0, (() => { try { localStorage.removeItem(CLAVE + '-perdidos'); } catch {} })();
-  const l = lote(), cuerpo = JSON.stringify({ apuntes: l });
-  // Al cerrar: se manda «por si acaso» pero NO se borra nada (el servidor descarta los repetidos y confirma en el siguiente envío).
-  if (salida) { try { navigator.sendBeacon && navigator.sendBeacon(base + '/api/alive/registro', new Blob([cuerpo], { type: 'text/plain' })); } catch {} return; }
-  if (enviando || Date.now() < proximo) return;
+  if (!base || !navigator.onLine || enviando || Date.now() < proximo) return;
+  emitirPerdidos(); // también con la cola vacía (solo con servidor y conexión, y respetando la espera: no da vueltas)
+  if (!cola.length) return;
   enviando = true;
+  const f = leerSesion(), yo = usuarioDe(f); let completo = true;
   try {
-    const f = ficha(), cab = { 'content-type': 'text/plain' }; if (f) cab.authorization = 'Bearer ' + f;
-    const r = await fetch(base + '/api/alive/registro', { method: 'POST', headers: cab, body: cuerpo });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const d = await r.json(); const ok = new Set(Array.isArray(d.ack) ? d.ack : []);
-    const rechazados = l.filter(a => !ok.has(a.id)).length; // inválidos para el servidor: no se reintentan
-    const enviados = new Set(l.map(a => a.id)); cola = cola.filter(a => !enviados.has(a.id)); perder(rechazados);
-    guardar(); espera = 0; proximo = 0; if (cola.length) setTimeout(enviar, 500);
-  } catch { espera = Math.min(espera ? espera * 2 : 5000, 300000); proximo = Date.now() + espera; }
+    // Primero los de la persona con sesión ahora; después los de sin sesión. Los de otra persona esperan a su sesión.
+    for (const q of yo ? [yo, ''] : ['']) if (!(await mandar(q, f, salida))) completo = false;
+    if (completo) { espera = 0; proximo = 0; } else atras(); // confirmación parcial: lo no confirmado se reintenta más tarde
+    if (completo && cola.some(a => (a.q || '') === yo || !a.q)) setTimeout(enviar, 500);
+  } catch { atras(); } // sin conexión, fetch roto, 503/429 o respuesta sin «ack»: no se borra nada
   finally { enviando = false; }
 }
 // ambito: qué parte de la app apunta (app, poquer, calma, rutinas, fisico, juegos); cada una con su cola en el móvil.
@@ -69,7 +91,7 @@ export function iniciarRegistro(servidor, quien, donde = 'poquer') {
   addEventListener('hashchange', () => registrar('pantalla', { a: (location.hash.slice(1) || 'portada').split(/[/?]/)[0] }));
   addEventListener('online', () => { registrar('conexion', { estado: 'online' }); proximo = 0; enviar(); });
   addEventListener('offline', () => registrar('conexion', { estado: 'offline' }));
-  document.addEventListener('visibilitychange', () => { registrar('visible', { estado: document.visibilityState }); if (document.visibilityState === 'hidden') enviar(true); });
+  document.addEventListener('visibilitychange', () => { registrar('visible', { estado: document.visibilityState }); if (document.visibilityState === 'hidden') enviar(true); }); // sin sendBeacon (iba sin ficha): fetch normal con keepalive
   try { new PerformanceObserver(l => { for (const x of l.getEntries()) if (x.duration > 200) registrar('lento', { ms: Math.round(x.duration), que: x.name }); }).observe({ type: 'longtask', buffered: true }); } catch {}
   setInterval(enviar, 20000); setTimeout(enviar, 3000);
 }

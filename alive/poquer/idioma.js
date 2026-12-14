@@ -12,7 +12,7 @@ const PALABRA_ES = /[áéíóúñ¿¡]|\b(de|del|la|las|los|el|que|con|para|por|
 const vistos = new Set();
 // Reglas para textos con cifras (se aplican después del diccionario)
 const REGLAS = [[/\bsin straddle\b/g, 'no straddle'], [/\bentrada\b/g, 'buy-in'], [/Cada día, si tienes menos de ([\d.,]+ ¥), se te rellena hasta ([\d.,]+ ¥)\./g, 'Each day, if you have less than $1, you are topped up to $2.'],
-  [/Además tienes ([\d.,]+ ¥) sentados en mesas/g, 'You also have $1 sitting at tables'], [/^Mano (\d+)$/g, 'Hand $1'], [/(\d+) manos?\b/g, '$1 hands'], [/(\d+) sesiones\b/g, '$1 sessions'], [/(\d+) jugadores\b/g, '$1 players'], [/\bhace (\d+) min\b/g, '$1 min ago']];
+  [/Además tienes ([\d.,]+ ¥) sentados en mesas/g, 'You also have $1 sitting at tables'], [/^Mano (\d+)$/g, 'Hand $1'], [/(\d+) manos?\b/g, '$1 hands'], [/(\d+) sesiones\b/g, '$1 sessions'], [/(\d+) jugadores\b/g, '$1 players'], [/\bhace (\d+) min\b/g, '$1 min ago'], [/^Torneo · /g, 'Tournament · '], [/^Cash · /g, 'Cash · '], [/ (\d+) jug\./g, ' $1 players'], [/^Riesgo de arruinarte con ([\d.,]+) bb$/g, 'Risk of ruin with $1 bb']];
 function traducir(t) {
   if (!D) return t;
   const lim = t.trim(); if (!lim) return t;
