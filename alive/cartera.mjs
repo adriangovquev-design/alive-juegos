@@ -56,6 +56,10 @@ export class Cartera {
         if (!u) return R({ error: 'usuario' }, 400);
         const cantidad = entero(b.cantidad, 1, 1e7); if (cantidad === null) return R({ error: 'Cantidad no válida (1 a 10.000.000 ¥)' }, 400);
         const abiertas = [...(await this.s.list({ prefix: 'p:' })).values()].filter(p => p.u === u && p.estado === 'pendiente');
+        // Doble toque o reintento tras perder la respuesta. No duplica la solicitud.
+        const previa = abiertas.find(p => p.cantidad === cantidad &&
+          p.motivo === texto(b.motivo, 140) && Date.now() - p.en < 60000);
+        if (previa) return R({ ok: true, peticion: previa });
         if (abiertas.length >= 3) return R({ error: 'Ya tienes 3 peticiones pendientes: espera a que el administrador las mire' }, 429);
         const p = { id: nuevoId('p'), u, cantidad, motivo: texto(b.motivo, 140), estado: 'pendiente', en: Date.now() };
         await this.s.put('p:' + p.id, p); return R({ ok: true, peticion: p });
