@@ -20,13 +20,39 @@ async function connect() {
     }};
 }
 test('A01 · Texas privado para dos a cinco jugadores',async t=>{
-  const server=spawn(process.execPath,['server.js'],{env:{...process.env,PORT:String(port)},stdio:'ignore',windowsHide:true});
+  // No conectar por accidente con otro servidor que ya ocupe el puerto.
+  const listen = `
+    const {server}=require('./server.js');
+    const avisar=()=>process.send({puerto:server.address().port});
+    if(server.listening) avisar(); else server.once('listening',avisar);
+  `;
+  const server=spawn(process.execPath,['-e',listen],{
+    env:{...process.env,PORT:String(port)},stdio:['ignore','ignore','pipe','ipc'],windowsHide:true});
   t.after(()=>server.kill());
+  let motivo='';
+  server.stderr.on('data',buf=>{
+    // Solo el tipo de error, nunca todo el entorno ni la salida privada.
+    const codigo=String(buf).match(/MODULE_NOT_FOUND|EADDRINUSE|EACCES|SyntaxError/);
+    if(codigo) motivo=codigo[0];
+  });
+  await new Promise((ok,fail)=>{
+    const timer=setTimeout(()=>fail(Error('Servidor A01 sin escucha confirmada en '+port)),10000);
+    server.once('error',e=>{clearTimeout(timer);fail(e)});
+    server.once('close',(code,signal)=>{
+      clearTimeout(timer);
+      fail(Error('Servidor A01 terminó antes de escuchar en '+port+' ('+(signal||code)+') '+motivo));
+    });
+    server.once('message',m=>{
+      clearTimeout(timer);
+      if(m?.puerto===port) ok(); else fail(Error('Puerto inesperado del servidor A01'));
+    });
+  });
   for(let n=2;n<=5;n++){
     const clients=[];
     for(let i=0;i<60&&!clients.length;i++){
       try { clients.push(await connect()); } catch {await delay(100)}
     }
+    assert.ok(clients.length,'Servidor A01 sin conexión WebSocket tras 60 intentos en '+port);
     const host=clients[0];
     host.send('create_room',{game:'texas',lang:'es'});
     const room=await host.read('room_created');
