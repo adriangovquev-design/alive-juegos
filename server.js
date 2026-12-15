@@ -1181,7 +1181,9 @@ const mismoNivel = (a, b) => a && b && a.sb === b.sb && a.bb === b.bb && a.strad
 async function cobrarCash(ticketId, importe, intento = 0) {
   const base = String(process.env.ALIVE_URL || '').replace(/\/$/, '');
   if (!base && globalThis.aliveCobro) { // cartera en este mismo servidor
-    try { const r = await globalThis.aliveCobro(ticketId, importe); if (r.status >= 500) throw new Error('HTTP ' + r.status); if (r.status >= 400) console.error('[cash] cobro rechazado', ticketId, r.status, r.d); }
+    try { const r = await globalThis.aliveCobro(ticketId, importe); if (r.status >= 500) throw new Error('HTTP ' + r.status); if (r.status >= 400) console.error('[cash] cobro rechazado', ticketId, r.status, r.d);
+      return r.status === 200 && r.d?.ok === true && (!r.d.repetido || r.d.importe === importe);
+    }
     catch (e) { setTimeout(() => cobrarCash(ticketId, importe, intento + 1), 1000 * Math.min(2 ** intento, 300)); if (intento === 5) console.error('[cash] cobro sin guardar, se sigue reintentando:', ticketId, importe, e && e.message); } // nunca se abandona: la cartera solo lo cobra una vez
     return;
   }
@@ -1189,7 +1191,9 @@ async function cobrarCash(ticketId, importe, intento = 0) {
   try {
     const r = await fetch(base + '/api/cartera/cobro', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ticket: ticketId, importe, firma: hmacCash(['cobro', ticketId, importe].join('|')) }) });
     if (!r.ok && r.status >= 500) throw new Error('HTTP ' + r.status);
-    if (!r.ok) console.error('[cash] cobro rechazado', ticketId, r.status);
+    if (!r.ok) { console.error('[cash] cobro rechazado', ticketId, r.status); return false; }
+    const datos = await r.json().catch(() => null);
+    return datos?.ok === true && (!datos.repetido || datos.importe === importe);
   } catch (e) {
     if (intento < 5) setTimeout(() => cobrarCash(ticketId, importe, intento + 1), 2000 * 2 ** intento);
     else console.error('[cash] cobro perdido (lo cierra el administrador):', ticketId, importe, e && e.message);
@@ -1205,8 +1209,13 @@ function levantarCash(room, info) {
   if (!room.cash || !info.cash || info.cash.cobrado) return;
   const imp = fichasCash(room, info) + (info.cash.recargas || []).reduce((a, x) => a + x, 0);
   info.cash.cobrado = true;
-  for (const id of [info.cash.ticket, ...(info.cash.tickets || [])]) if (id !== info.cash.ticket) cobrarCash(id, 0); // recompras ya sumadas
-  cobrarCash(info.cash.ticket, imp);
+  // Las recompras se liquidan a cero porque sus fichas ya están en el total.
+  // El cierre de asiento sigue siendo inmediato. El recibo depende de todos los abonos.
+  const recargas = (info.cash.tickets || []).filter(id => id !== info.cash.ticket);
+  info.cash.liquidacion = Promise.all([
+    ...recargas.map(id => cobrarCash(id, 0)),
+    cobrarCash(info.cash.ticket, imp)
+  ]).then(respuestas => respuestas.every(ok => ok === true) ? imp : null, () => null);
 }
 // Antes de compactar asientos: guarda las fichas de cada uno según la mano que acaba de terminar.
 function sincronizarCash(room) {
@@ -1813,9 +1822,12 @@ wss.on('connection', (ws, req) => {
       const s = currentRoom.state;
       const enJuego = currentRoom.phase === 'playing' && s && s.winner == null && info.cash.enMano && !s.folded[info.index];
       if (enJuego) { ws.send(JSON.stringify({ type: 'error', code: 'CASH_EN_MANO', message: 'Termina la mano (o tira) y luego levántate' })); return; }
-      const imp = fichasCash(currentRoom, info) + (info.cash.recargas || []).reduce((a, x) => a + x, 0);
-      ws.send(JSON.stringify({ type: 'cash_cobrado', importe: imp }));
-      leaveCurrentRoom(); // removeSeat cobra
+      leaveCurrentRoom(); // removeSeat inicia la liquidación una sola vez
+      const recibo = info.cash.liquidacion;
+      if (recibo) recibo.then(importe => {
+        if (ws.readyState !== 1 || currentRoom) return;
+        ws.send(JSON.stringify(importe === null ? { type: 'cash_pendiente' } : { type: 'cash_cobrado', importe }));
+      });
       return;
     }
     if (type === 'cash_recompra') {

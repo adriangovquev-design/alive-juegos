@@ -65,7 +65,15 @@ function recibir(d) {
     case 'game_started': case 'game_state': if (d.players) jugadores = d.players; nuevoEstado(d.state); pintar(); break;
     case 'kicked': aviso('Te han sacado de la mesa'); dejar(); break;
     case 'emote': mostrarEmote(d); break;
-    case 'cash_cobrado': aviso('Te levantas con ' + yuan(d.importe) + ': vuelve a tu cartera', 3500); localStorage.removeItem(CLAVE); sala = null; est = null; manoActual = null; salir = true; try { ws && ws.close(); } catch {} ws = null; pintarLobby(); setTimeout(() => { if (!sala && $('#o-niv', raiz)) pintarLobby(); }, 1800); break;
+    case 'cash_pendiente':
+    case 'cash_cobrado':
+      if (d.type === 'cash_pendiente') aviso('Saliste de la mesa. Abono sin confirmar. Revisa la cartera y avisa al administrador si sigue pendiente.', 8000);
+      else aviso('Te levantas con ' + yuan(d.importe) + ': vuelve a tu cartera', 3500);
+      localStorage.removeItem(CLAVE); sala = null; est = null; manoActual = null; salir = true;
+      try { ws && ws.close(); } catch {}
+      ws = null; pintarLobby();
+      setTimeout(() => { if (!sala && $('#o-niv', raiz)) pintarLobby(); }, 1800);
+      break;
     case 'cash_recarga': aviso('Recompra de ' + yuan(d.importe) + ': entra en la siguiente mano'); break;
     case 'error': registrar('juego_error', { code: d.code, msg: d.message }); if (d.code === 'CASH_TICKET' && unirCon.codigo && !cashPendiente) { aviso('Es una mesa de dinero: elige tu entrada'); pedirNivelDe(unirCon.codigo); unirCon.codigo = null; break; }
       if (d.code === 'CASH_POCOS') { pintarEstadoCash(d.message); break; }
