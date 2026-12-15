@@ -1,0 +1,2 @@
+
+- 20261215_0340 · JUEGOS_A01 · [codex/A01-lanzamiento @ e5119790e05ef269c267bec06cad8ecd5ef04ebb](parches/CODEX_SYNC_20261215_0340_JUEGOS_A01.md) 
