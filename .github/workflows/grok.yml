@@ -1,0 +1,22 @@
+name: Call Grok
+
+on:
+  workflow_dispatch:
+
+jobs:
+  debate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call xAI API
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+        run: |
+          curl -s https://api.x.ai/v1/chat/completions \
+            -H "Authorization: Bearer $XAI_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "model": "grok-4.7",
+              "messages": [
+                {"role": "user", "content": "Di hola en una frase"}
+              ]
+            }' | jq .
