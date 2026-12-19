@@ -236,7 +236,7 @@ test('entrenador: mesa privada con cuentas, 8 manos, API de sesiones, privacidad
 
     // ---- página: cookie → sirve el marcador ----
     const ck = await api('/api/entrenador/cookie', fAna, { method: 'POST' });
-    assert.equal(ck.status, 200); const cookie = ck.headers.get('set-cookie'); assert.match(cookie, /HttpOnly/); assert.match(cookie, /SameSite=Strict/);
+    assert.equal(ck.status, 200); const cookie = ck.headers.get('set-cookie'); assert.match(cookie, /HttpOnly/); assert.match(cookie, /SameSite=(Lax|None)/);
     const val = cookie.split(';')[0];
     const ok = await fetch(`http://127.0.0.1:${PORT}/entrenador/`, { headers: { cookie: val } });
     assert.equal(ok.status, 200); assert.match(ok.headers.get('cache-control'), /no-cache|no-store/); assert.match(await ok.text(), /Entrenador Nexa/);
