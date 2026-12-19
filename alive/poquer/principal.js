@@ -22,9 +22,9 @@ function portada() {
     <div class="cab">${SUELTO ? '<button class="ico b-plano" id="p-salir" title="Salir">⎋</button>' : '<button class="ico b-plano" id="p-volver">‹</button>'}<h1>Póker</h1><span><button class="ico b-plano" id="p-idioma" title="Idioma">${idioma() === 'en' ? 'ES' : 'EN'}</button><button class="ico b-plano" id="p-aj" title="Ajustes">⚙</button></span></div>
     <button class="cart-barra" data-ir="cartera"><span>💵 Mi cartera</span><b id="p-saldo">…</b><small id="p-adm"></small></button>
     <div class="portada">
-      ${SUELTO ? '' : `<button class="tarjeta-modo principal" data-ir="entrenador" style="--c1:#5b6cff;--c2:#1f9d55"><span class="deco">♦</span><b>Entrenador</b><span>Lo principal: entrena tus decisiones mano a mano.</span></button>`}
+      <button class="tarjeta-modo principal" data-ir="entrenador" style="--c1:#5b6cff;--c2:#1f9d55"><span class="deco">♦</span><b>Entrenador</b><span>Lo principal: entrena tus decisiones mano a mano, con EV, ganadores y Wizard.</span></button>
       <button class="tarjeta-modo" data-ir="bankroll" style="--c1:#1a9a4b;--c2:#2f7bff"><span class="deco">📈</span><b>Bankroll</b><span>Sesiones en vivo con cronómetro, gastos, monedas, gráficos, estadísticas por lugar y ciegas, CSV y notas de jugadores.</span></button>
-      <button class="tarjeta-modo" data-ir="online" style="--c1:#2fae74;--c2:#6a3fd1"><span class="deco">♠</span><b>Póker online</b><span>Mesa privada con Pedro, Diana o quien quieras. Fichas de juego.</span></button>
+      <button class="tarjeta-modo" data-ir="online" style="--c1:#2fae74;--c2:#6a3fd1"><span class="deco">♠</span><b>Jugar con amigos</b><span>Mesa privada con Pedro, Diana o quien quieras. Se guardan todas las manos y luego las corriges en el entrenador.</span></button>
       <button class="tarjeta-modo" data-ir="replayer" style="--c1:#e8b23a;--c2:#c94b4b"><span class="deco">▶</span><b>Replayer de manos</b><span>Hold'em y Omaha, bomb pots, doble board y run it twice. Monta, reproduce y comparte; con VPIP, PFR y 3bet de tus rivales.</span></button>
       <button class="tarjeta-modo" data-ir="calculadoras" style="--c1:#8a5cff;--c2:#ff7b3d"><span class="deco">%</span><b>Calculadoras</b><span>Equity en Hold'em y Omaha (4, 5 y 6 cartas), ICM y pacto Chip-Chop, premios de torneo y varianza.</span></button>
     </div></div>`;
@@ -35,7 +35,9 @@ function portada() {
     const c4 = document.body.classList.toggle('c4'); localStorage.setItem('poquer-4colores', c4 ? '1' : '0');
     const a = document.createElement('div'); a.className = 'aviso'; a.textContent = c4 ? 'Baraja de 4 colores' : 'Baraja de 2 colores'; document.body.append(a); setTimeout(() => a.remove(), 1600);
   };
-  raiz.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
+  // 19-dic (Adrián): el Entrenador y Jugar son el Entrenador Nexa con modo Jugar, dentro de la app (sustituyen al entrenador y al online antiguos).
+  const ENT = (juegos || 'https://alive-juegos.onrender.com').replace(/\/$/, '') + '/entrenador/';
+  raiz.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => b.dataset.ir === 'entrenador' ? location.assign(ENT) : b.dataset.ir === 'online' ? location.assign(ENT + '#jugar') : ir(b.dataset.ir));
   llamar('cartera').then(c => { const s = $s('#p-saldo'); if (s) s.textContent = Math.round(c.saldo).toLocaleString('es-ES') + ' ¥'; }).catch(() => { const s = $s('#p-saldo'); if (s) s.textContent = '—'; })
     .finally(() => import('./cartera.js').then(m => { const a = $s('#p-adm'); if (a && m.admin()) a.textContent = '🛠 Administrador'; }));
 }

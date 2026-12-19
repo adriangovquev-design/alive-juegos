@@ -217,7 +217,7 @@ function montar(app, express, { quienPorFicha, ipDe }) {
     if (!p) return res.status(401).json({ error: 'Sin acceso' });
     if (frena('c|' + ipDe(req), 30)) return res.status(429).json({ error: 'despacio' });
     const seguro = req.secure || String(req.get('x-forwarded-proto') || '') === 'https';
-    res.set('Set-Cookie', `${COOKIE}=${encodeURIComponent(f)}; Path=/; Max-Age=${30 * 86400}; HttpOnly; SameSite=Strict${seguro ? '; Secure' : ''}`);
+    res.set('Set-Cookie', `${COOKIE}=${encodeURIComponent(f)}; Path=/; Max-Age=${30 * 86400}; HttpOnly; ${seguro ? 'SameSite=None; Secure' : 'SameSite=Lax'}`);
     res.json({ ok: true, usuario: p.u, mostrar: p.mostrar });
   });
   app.post('/api/entrenador/salir', (req, res) => { res.set('Set-Cookie', `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict`); res.json({ ok: true }); });
