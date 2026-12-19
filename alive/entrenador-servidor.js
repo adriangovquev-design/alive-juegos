@@ -266,9 +266,16 @@ function montar(app, express, { quienPorFicha, ipDe }) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.sendStatus(405);
     if (!quien(req)) {
       noCache(res);
-      if (req.path === '/' || req.path === '') return res.status(401).type('html').send(PAGINA_ENTRADA);
+      if (req.path === '/' || req.path === '' || req.path === '/PokerALIVE.apk') return res.status(401).type('html').send(PAGINA_ENTRADA);
       return res.status(401).json({ error: 'Sin acceso' });
     }
+    if (req.path === '/PokerALIVE.apk') {
+      const apk = descifrar(dir, 'PokerALIVE.apk.enc');
+      if (!apk) return res.sendStatus(404);
+      res.set({ 'Cache-Control': 'private, no-cache', 'Content-Disposition': 'attachment; filename="PokerALIVE.apk"' });
+      return res.type('application/vnd.android.package-archive').send(apk);
+    }
+    if (req.path.endsWith('.enc')) return res.sendStatus(404);
     if (req.path === '/' || req.path === '' || req.path === '/index.html') {
       const pag = paginaCifrada(dir);
       if (pag) { res.set('Cache-Control', 'private, no-cache'); return res.type('html').send(pag); }
@@ -279,17 +286,18 @@ function montar(app, express, { quienPorFicha, ipDe }) {
 }
 // El entrenador lleva datos privados de Nexa y este repo es público: se guarda cifrado
 // (index.html.enc = iv 12 B + tag 16 B + AES-256-GCM) y la clave solo vive en Render (ENTRENADOR_CLAVE, 64 hex).
-let cachePag = null;
-function paginaCifrada(dir) {
+const cacheCif = {};
+function descifrar(dir, nombre) {
   const fs = require('fs'), path = require('path');
-  if (cachePag) return cachePag;
-  const f = path.join(dir, 'index.html.enc'), k = process.env.ENTRENADOR_CLAVE || '';
+  if (cacheCif[nombre]) return cacheCif[nombre];
+  const f = path.join(dir, nombre), k = process.env.ENTRENADOR_CLAVE || '';
   if (!fs.existsSync(f) || !/^[0-9a-f]{64}$/i.test(k)) return null;
   try {
     const b = fs.readFileSync(f), d = require('crypto').createDecipheriv('aes-256-gcm', Buffer.from(k, 'hex'), b.subarray(0, 12));
     d.setAuthTag(b.subarray(12, 28));
-    cachePag = Buffer.concat([d.update(b.subarray(28)), d.final()]);
-    return cachePag;
-  } catch (e) { console.error('entrenador: no se pudo descifrar la página'); return null; }
+    cacheCif[nombre] = Buffer.concat([d.update(b.subarray(28)), d.final()]);
+    return cacheCif[nombre];
+  } catch (e) { console.error('entrenador: no se pudo descifrar ' + nombre); return null; }
 }
+const paginaCifrada = dir => descifrar(dir, 'index.html.enc');
 module.exports = { montar, vistaMano, validarMano, crearAlmacen, crearRegistro, fechaId };
