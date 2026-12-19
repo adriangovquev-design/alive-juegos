@@ -1,6 +1,8 @@
 // games/texas.js
 // Texas Hold'em Poker — community card poker game
 const { pick } = require('./lib/i18n');
+// A'LIVE (19-dic): azar criptográfico del sistema (CSPRNG) para barajar y elegir el botón; nunca Math.random
+const { randomInt } = require('crypto');
 
 const SUITS = ['s','h','c','d'];
 const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
@@ -26,7 +28,7 @@ function createDeck() {
 
 function shuffle(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = randomInt(i + 1);   // A'LIVE: Fisher-Yates con azar criptográfico, sin sesgo
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
 }
@@ -447,7 +449,7 @@ exports.initGame = function(state, playerCount) {
   for (let i = 0; i < playerCount; i++) if (!state.out[i]) seated.push(i);
 
   // Fresh session: random button among the seats; a preset dealer must hold chips (else next one that does)
-  let dealer = Number.isInteger(state.dealer) ? state.dealer % playerCount : seated[Math.floor(Math.random() * seated.length)];
+  let dealer = Number.isInteger(state.dealer) ? state.dealer % playerCount : seated[randomInt(seated.length)];
   while (state.out[dealer]) dealer = (dealer + 1) % playerCount;
   state.dealer = dealer;
   const after = (from) => {
