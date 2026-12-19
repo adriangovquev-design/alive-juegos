@@ -110,7 +110,20 @@ app.use(compression({
 // but allow short caching of versioned/hashed assets if added later.
 // A'LIVE: cartera de ¥ de juego, entrada con PIN y el póker en /poquer/ (alive/servidor.js)
 require('./alive/carreras').montarCarreras(app, express);   // A'LIVE: /carreras/ (Open Grid)
-require('./alive/servidor').montarAlive(app).catch(e => console.error('[alive] no se pudo montar la cartera:', e));
+const aliveServidor = require('./alive/servidor');
+aliveServidor.montarAlive(app).catch(e => console.error('[alive] no se pudo montar la cartera:', e));
+// Entrenador Nexa: liga un asiento a la cuenta (ficha firmada del PIN) para que sus manos queden en sus sesiones
+function ligarCuenta(room, ws, info, ficha) {
+  if (typeof ficha !== 'string' || !ficha || !info) return false;
+  const p = aliveServidor.quienPorFicha(ficha); if (!p) return false;
+  info.u = p.u; info.mostrar = p.mostrar;
+  return true;
+}
+function nombreDeCuenta(room, ws, info) {
+  const base = sanitizeText(info.mostrar || '').slice(0, 8); if (!base) return;
+  info.name = uniqueRoomName(room, ws, base);
+}
+const entrenadorMano = room => { if (room.game === 'texas' && globalThis.aliveEntrenador) globalThis.aliveEntrenador.empezarMano(room); };
 app.use(express.static(path.join(__dirname, 'public'), {
   etag: true,
   lastModified: true,
@@ -1325,6 +1338,7 @@ wss.on('connection', (ws, req) => {
       }
       currentRoomId = result.roomId;
       currentRoom = rooms.get(result.roomId);
+      { const inf = currentRoom.players.get(ws); if (ligarCuenta(currentRoom, ws, inf, data && data.ficha) && !currentRoom.cash) nombreDeCuenta(currentRoom, ws, inf); }
       ws.send(JSON.stringify({
         type: 'room_created',
         roomId: result.roomId,
@@ -1470,6 +1484,7 @@ wss.on('connection', (ws, req) => {
         info._left = false;
         room.players.delete(oldWs);
         room.players.set(ws, info);
+        ligarCuenta(room, ws, info, data && data.ficha);
         if (room.hostWS === oldWs) room.hostWS = ws;
         currentRoomId = roomId;
         currentRoom = room;
@@ -1549,6 +1564,7 @@ wss.on('connection', (ws, req) => {
         return;
       }
       room.players.set(ws, { name: (room._lang === 'es' ? 'Jugador ' : 'Player ') + (idx + 1), index: idx, avatar: '😊', resumeToken: crypto.randomUUID(), disconnectedAt: null });
+      if (ligarCuenta(room, ws, room.players.get(ws), data && data.ficha) && !cashJ) nombreDeCuenta(room, ws, room.players.get(ws));
       if (cashJ) { usarTicket(cashJ.id); room.players.get(ws).cash = { ticket: cashJ.id, u: cashJ.u, fichas: cashJ.importe, enMano: false, recargas: [], tickets: [] }; room.readyPlayers.add(idx); }
       if (room.players.size === 1) room.hostWS = ws;
       currentRoomId = roomId;
@@ -1647,6 +1663,8 @@ wss.on('connection', (ws, req) => {
       if (gameMod && gameMod.initGame) {
         gameMod.initGame(currentRoom.state, totalPlayers);
       }
+      currentRoom._entrSesion = null; // nueva partida = nueva sesión del Entrenador
+      entrenadorMano(currentRoom);
 
       ensureMatch(currentRoom, true);
       broadcastGameView(currentRoom, 'game_started');
@@ -1780,6 +1798,15 @@ wss.on('connection', (ws, req) => {
     }
 
     // --- set_name ---
+    // --- identificar: liga el asiento a la cuenta (ficha de /api/alive/entrar) para el registro del Entrenador ---
+    if (type === 'identificar') {
+      if (!currentRoom) return;
+      const info = currentRoom.players.get(ws); if (!info) return;
+      const ok = ligarCuenta(currentRoom, ws, info, data && data.ficha);
+      ws.send(JSON.stringify({ type: 'identificado', ok, usuario: ok ? info.u : null }));
+      return;
+    }
+
     if (type === 'set_name') {
       if (!currentRoom) return;
       const info = currentRoom.players.get(ws);
@@ -1999,6 +2026,9 @@ wss.on('connection', (ws, req) => {
       if (gameMod && gameMod.initGame) {
         gameMod.initGame(currentRoom.state, totalPlayers);
       }
+      // Texas: la sesión del Entrenador sigue mientras haya fichas arrastradas; si la partida acabó, empieza otra
+      if (prevTexas && (prevTexas.sessionOver || !(currentRoom.state.handNumber > 1))) currentRoom._entrSesion = null;
+      entrenadorMano(currentRoom);
 
       currentRoom.phase = 'playing';
       ensureMatch(currentRoom, false);
