@@ -109,6 +109,7 @@ app.use(compression({
 // Static assets: keep no-cache for HTML shells (so clients pick up new JS/CSS),
 // but allow short caching of versioned/hashed assets if added later.
 // A'LIVE: cartera de ¥ de juego, entrada con PIN y el póker en /poquer/ (alive/servidor.js)
+require('./alive/carreras').montarCarreras(app, express);   // A'LIVE: /carreras/ (Open Grid)
 require('./alive/servidor').montarAlive(app).catch(e => console.error('[alive] no se pudo montar la cartera:', e));
 app.use(express.static(path.join(__dirname, 'public'), {
   etag: true,

@@ -1,0 +1,100 @@
+{
+  "schema": "car_visual/1",
+  "name": "Aether Solis 765",
+  "physics": "cars/aether_solis.json",
+  "model": "res://assets/cars/v5/aether_solis_hero.glb",
+  "lod_model": "res://assets/cars/v3/vela_gt_traffic.glb",
+  "paint_material": "paint",
+  "default_paint": [
+    1.0,
+    0.271,
+    0.0
+  ],
+  "cg_in_model_m": [
+    0.0,
+    0.451,
+    -0.152
+  ],
+  "wheel_nodes": {
+    "fl": "wheel_FL",
+    "fr": "wheel_FR",
+    "rl": "wheel_RL",
+    "rr": "wheel_RR"
+  },
+  "wheel_visual_offset_m": 0.0,
+  "collision_box": {
+    "size_m": [
+      2.046,
+      0.727,
+      4.542
+    ],
+    "centre_in_model_m": [
+      0.0,
+      0.563,
+      0.0
+    ],
+    "end_lift_m": 0.12,
+    "end_lift_start_m": 1.71,
+    "note": "body 2.15 x 1.17 x 4.62 m; wheels are raycasts"
+  },
+  "headlights": [
+    [
+      -0.708,
+      0.539,
+      2.188
+    ],
+    [
+      0.708,
+      0.539,
+      2.188
+    ]
+  ],
+  "driver_seat_m": [
+    0.34,
+    0.3,
+    -0.22
+  ],
+  "driver_scale": 0.92,
+  "panels": {
+    "front": [],
+    "rear": [
+      "wing"
+    ],
+    "left": [],
+    "right": []
+  },
+  "detachable": {},
+  "front_lights": [
+    "light_front_0",
+    "light_front_1"
+  ],
+  "rear_lights": [
+    "light_rear_0",
+    "light_rear_1",
+    "light_rear_2",
+    "light_rear_3",
+    "light_rear_4",
+    "light_rear_5"
+  ],
+  "exhaust_nozzles": [
+    {
+      "x": -0.28,
+      "y": 0.444,
+      "z": -2.234,
+      "r": 0.055
+    },
+    {
+      "x": 0.28,
+      "y": 0.444,
+      "z": -2.234,
+      "r": 0.055
+    }
+  ],
+  "engine_smoke_in_model_m": [
+    0.0,
+    0.78,
+    -0.96
+  ],
+  "lod_distance_m": 32,
+  "notes": "GTA 6-style subtly restyled (~2.5%) build derived from 'Mclaren P1 | www.vecarz.com' by vecarz (CC-BY-4.0, CREDITS.md): OEM badges/plates stripped, 3D OpenGrid crests added, unified clearcoat paint & 4 axle-centered spinning wheels. Front axle z 1.204, rear -1.467 (wheelbase 2.671), hub y 0.325."
+}

@@ -1,0 +1,100 @@
+{
+  "schema": "car_visual/1",
+  "name": "Kronos Fulmine V10",
+  "physics": "cars/kronos_fulmine.json",
+  "model": "res://assets/cars/v5/kronos_fulmine_hero.glb",
+  "lod_model": "res://assets/cars/v3/vela_gt_traffic.glb",
+  "paint_material": "paint",
+  "default_paint": [
+    0.463,
+    1.0,
+    0.012
+  ],
+  "cg_in_model_m": [
+    0.0,
+    0.421,
+    -0.152
+  ],
+  "wheel_nodes": {
+    "fl": "wheel_FL",
+    "fr": "wheel_FR",
+    "rl": "wheel_RL",
+    "rr": "wheel_RR"
+  },
+  "wheel_visual_offset_m": 0.0,
+  "collision_box": {
+    "size_m": [
+      2.12,
+      0.746,
+      4.476
+    ],
+    "centre_in_model_m": [
+      0.0,
+      0.578,
+      0.0
+    ],
+    "end_lift_m": 0.12,
+    "end_lift_start_m": 1.686,
+    "note": "body 2.22 x 1.20 x 4.56 m; wheels are raycasts"
+  },
+  "headlights": [
+    [
+      -0.733,
+      0.554,
+      2.155
+    ],
+    [
+      0.733,
+      0.554,
+      2.155
+    ]
+  ],
+  "driver_seat_m": [
+    0.34,
+    0.281,
+    -0.22
+  ],
+  "driver_scale": 0.92,
+  "panels": {
+    "front": [],
+    "rear": [],
+    "left": [],
+    "right": []
+  },
+  "detachable": {},
+  "front_lights": [],
+  "rear_lights": [],
+  "exhaust_nozzles": [
+    {
+      "x": -0.594,
+      "y": 0.348,
+      "z": -2.172,
+      "r": 0.055
+    },
+    {
+      "x": 0.615,
+      "y": 0.359,
+      "z": -2.131,
+      "r": 0.055
+    },
+    {
+      "x": 0.312,
+      "y": 0.514,
+      "z": -1.996,
+      "r": 0.055
+    },
+    {
+      "x": -0.169,
+      "y": 0.457,
+      "z": -1.871,
+      "r": 0.055
+    }
+  ],
+  "engine_smoke_in_model_m": [
+    0.0,
+    0.73,
+    -0.93
+  ],
+  "lod_distance_m": 32,
+  "notes": "GTA 6-style subtly restyled (~2.5%) build derived from 'Lamborghini Huracan Twin Turbo [LOST]' by Black Snow (CC-BY-4.0, CREDITS.md): OEM badges/plates stripped, 3D OpenGrid crests added, unified clearcoat paint & 4 axle-centered spinning wheels. Front axle z 1.170, rear -1.433 (wheelbase 2.603), hub y 0.341."
+}

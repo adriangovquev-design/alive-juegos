@@ -1,0 +1,88 @@
+{
+  "schema": "car_visual/1",
+  "name": "Valenza Fiamma V8",
+  "physics": "cars/valenza_fiamma.json",
+  "model": "res://assets/cars/v5/valenza_fiamma_hero.glb",
+  "lod_model": "res://assets/cars/v3/vela_gt_traffic.glb",
+  "paint_material": "paint",
+  "default_paint": [
+    0.902,
+    0.722,
+    0.0
+  ],
+  "cg_in_model_m": [
+    0.0,
+    0.414,
+    -0.221
+  ],
+  "wheel_nodes": {
+    "fl": "wheel_FL",
+    "fr": "wheel_FR",
+    "rl": "wheel_RL",
+    "rr": "wheel_RR"
+  },
+  "wheel_visual_offset_m": 0.0,
+  "collision_box": {
+    "size_m": [
+      2.066,
+      0.66,
+      4.552
+    ],
+    "centre_in_model_m": [
+      0.0,
+      0.54,
+      0.0
+    ],
+    "end_lift_m": 0.12,
+    "end_lift_start_m": 1.714,
+    "note": "body 2.17 x 1.06 x 4.63 m; wheels are raycasts"
+  },
+  "headlights": [
+    [
+      -0.715,
+      0.49,
+      2.192
+    ],
+    [
+      0.715,
+      0.49,
+      2.192
+    ]
+  ],
+  "driver_seat_m": [
+    0.34,
+    0.276,
+    -0.22
+  ],
+  "driver_scale": 0.92,
+  "panels": {
+    "front": [],
+    "rear": [],
+    "left": [],
+    "right": []
+  },
+  "detachable": {},
+  "front_lights": [],
+  "rear_lights": [],
+  "exhaust_nozzles": [
+    {
+      "x": -0.28,
+      "y": 0.429,
+      "z": -2.24,
+      "r": 0.055
+    },
+    {
+      "x": 0.28,
+      "y": 0.429,
+      "z": -2.24,
+      "r": 0.055
+    }
+  ],
+  "engine_smoke_in_model_m": [
+    0.0,
+    0.73,
+    -0.94
+  ],
+  "lod_distance_m": 32,
+  "notes": "GTA 6-style subtly restyled (~2.5%) build derived from 'Ferrari 488 Pista Widebody' by Dev365TH (CC-BY-4.0, CREDITS.md): OEM badges/plates stripped, 3D OpenGrid crests added, unified clearcoat paint & 4 axle-centered spinning wheels. Front axle z 1.075, rear -1.477 (wheelbase 2.552), hub y 0.340."
+}

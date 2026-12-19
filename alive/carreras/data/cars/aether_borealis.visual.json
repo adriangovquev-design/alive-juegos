@@ -1,0 +1,104 @@
+{
+  "schema": "car_visual/1",
+  "name": "Aether Borealis R",
+  "physics": "cars/aether_borealis.json",
+  "model": "res://assets/cars/v5/aether_borealis_hero.glb",
+  "lod_model": "res://assets/cars/v3/vela_gt_traffic.glb",
+  "paint_material": "paint",
+  "default_paint": [
+    0.055,
+    0.647,
+    0.914
+  ],
+  "cg_in_model_m": [
+    0.0,
+    0.455,
+    -0.081
+  ],
+  "wheel_nodes": {
+    "fl": "wheel_FL",
+    "fr": "wheel_FR",
+    "rl": "wheel_RL",
+    "rr": "wheel_RR"
+  },
+  "wheel_visual_offset_m": 0.0,
+  "collision_box": {
+    "size_m": [
+      2.112,
+      0.768,
+      4.562
+    ],
+    "centre_in_model_m": [
+      0.0,
+      0.595,
+      0.0
+    ],
+    "end_lift_m": 0.12,
+    "end_lift_start_m": 1.718,
+    "note": "body 2.21 x 1.24 x 4.64 m; wheels are raycasts"
+  },
+  "headlights": [
+    [
+      -0.73,
+      0.57,
+      2.197
+    ],
+    [
+      0.73,
+      0.57,
+      2.197
+    ]
+  ],
+  "driver_seat_m": [
+    0.34,
+    0.303,
+    -0.22
+  ],
+  "driver_scale": 0.92,
+  "panels": {
+    "front": [],
+    "rear": [
+      "wing"
+    ],
+    "left": [],
+    "right": []
+  },
+  "detachable": {},
+  "front_lights": [
+    "light_front_0",
+    "light_front_1",
+    "light_front_2",
+    "light_front_3"
+  ],
+  "rear_lights": [
+    "light_rear_0",
+    "light_rear_1"
+  ],
+  "exhaust_nozzles": [
+    {
+      "x": 0.0,
+      "y": 0.541,
+      "z": -2.305,
+      "r": 0.055
+    },
+    {
+      "x": 0.126,
+      "y": 0.573,
+      "z": -2.303,
+      "r": 0.055
+    },
+    {
+      "x": -0.126,
+      "y": 0.573,
+      "z": -2.303,
+      "r": 0.055
+    }
+  ],
+  "engine_smoke_in_model_m": [
+    0.0,
+    0.78,
+    -0.99
+  ],
+  "lod_distance_m": 32,
+  "notes": "GTA 6-style subtly restyled (~2.5%) build derived from '2020 Koenigsegg Jesko' by Ddiaz Design (CC-BY-4.0, CREDITS.md): OEM badges/plates stripped, 3D OpenGrid crests added, unified clearcoat paint & 4 axle-centered spinning wheels. Front axle z 1.293, rear -1.416 (wheelbase 2.709), hub y 0.351."
+}

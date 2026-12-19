@@ -1,0 +1,110 @@
+{
+  "schema": "car_visual/1",
+  "name": "Kaze Ryujin Z-Spec",
+  "physics": "cars/kaze_ryujin.json",
+  "model": "res://assets/cars/v5/kaze_ryujin_hero.glb",
+  "lod_model": "res://assets/cars/v3/vela_gt_traffic.glb",
+  "paint_material": "paint",
+  "default_paint": [
+    0.114,
+    0.306,
+    0.847
+  ],
+  "cg_in_model_m": [
+    0.0,
+    0.462,
+    0.062
+  ],
+  "wheel_nodes": {
+    "fl": "wheel_FL",
+    "fr": "wheel_FR",
+    "rl": "wheel_RL",
+    "rr": "wheel_RR"
+  },
+  "wheel_visual_offset_m": 0.0,
+  "collision_box": {
+    "size_m": [
+      1.89,
+      0.822,
+      4.631
+    ],
+    "centre_in_model_m": [
+      0.0,
+      0.636,
+      0.0
+    ],
+    "end_lift_m": 0.12,
+    "end_lift_start_m": 1.743,
+    "note": "body 1.99 x 1.32 x 4.71 m; wheels are raycasts"
+  },
+  "headlights": [
+    [
+      -0.657,
+      0.61,
+      2.231
+    ],
+    [
+      0.657,
+      0.61,
+      2.231
+    ]
+  ],
+  "driver_seat_m": [
+    0.34,
+    0.308,
+    -0.22
+  ],
+  "driver_scale": 0.92,
+  "panels": {
+    "front": [],
+    "rear": [],
+    "left": [],
+    "right": []
+  },
+  "detachable": {},
+  "front_lights": [
+    "light_front_0",
+    "light_front_1",
+    "light_front_2",
+    "light_front_3",
+    "light_front_4",
+    "light_front_5",
+    "light_front_6",
+    "light_front_7",
+    "light_front_8",
+    "light_front_9",
+    "light_front_10",
+    "light_front_11",
+    "light_front_12",
+    "light_front_13"
+  ],
+  "rear_lights": [
+    "light_rear_0",
+    "light_rear_1",
+    "light_rear_2",
+    "light_rear_3",
+    "light_rear_4",
+    "light_rear_5"
+  ],
+  "exhaust_nozzles": [
+    {
+      "x": 0.411,
+      "y": 0.333,
+      "z": -2.294,
+      "r": 0.055
+    },
+    {
+      "x": -0.411,
+      "y": 0.333,
+      "z": -2.294,
+      "r": 0.055
+    }
+  ],
+  "engine_smoke_in_model_m": [
+    0.0,
+    0.79,
+    1.52
+  ],
+  "lod_distance_m": 32,
+  "notes": "GTA 6-style subtly restyled (~2.5%) build derived from 'Nissan Skyline GTR r33' by Black Snow (CC-BY-4.0, CREDITS.md): OEM badges/plates stripped, 3D OpenGrid crests added, unified clearcoat paint & 4 axle-centered spinning wheels. Front axle z 1.548, rear -1.384 (wheelbase 2.932), hub y 0.346."
+}

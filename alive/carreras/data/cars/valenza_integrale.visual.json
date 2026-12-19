@@ -1,0 +1,88 @@
+{
+  "schema": "car_visual/1",
+  "name": "Valenza Integrale Evo",
+  "physics": "cars/valenza_integrale.json",
+  "model": "res://assets/cars/v5/valenza_integrale_hero.glb",
+  "lod_model": "res://assets/cars/v3/vela_gt_traffic.glb",
+  "paint_material": "paint",
+  "default_paint": [
+    0.498,
+    0.659,
+    0.769
+  ],
+  "cg_in_model_m": [
+    0.0,
+    0.56,
+    -0.07
+  ],
+  "wheel_nodes": {
+    "fl": "wheel_FL",
+    "fr": "wheel_FR",
+    "rl": "wheel_RL",
+    "rr": "wheel_RR"
+  },
+  "wheel_visual_offset_m": 0.0,
+  "collision_box": {
+    "size_m": [
+      1.748,
+      0.901,
+      3.852
+    ],
+    "centre_in_model_m": [
+      0.0,
+      0.698,
+      0.0
+    ],
+    "end_lift_m": 0.12,
+    "end_lift_start_m": 1.455,
+    "note": "body 1.85 x 1.45 x 3.93 m; wheels are raycasts"
+  },
+  "headlights": [
+    [
+      -0.61,
+      0.669,
+      1.842
+    ],
+    [
+      0.61,
+      0.669,
+      1.842
+    ]
+  ],
+  "engine_smoke_in_model_m": [
+    0.0,
+    0.93,
+    1.36
+  ],
+  "lod_distance_m": 32,
+  "driver_seat_m": [
+    0.34,
+    0.373,
+    -0.22
+  ],
+  "driver_scale": 0.92,
+  "panels": {
+    "front": [],
+    "rear": [],
+    "left": [],
+    "right": []
+  },
+  "detachable": {},
+  "front_lights": [],
+  "rear_lights": [],
+  "exhaust_nozzles": [
+    {
+      "x": -0.28,
+      "y": 0.484,
+      "z": -1.89,
+      "r": 0.055
+    },
+    {
+      "x": 0.28,
+      "y": 0.484,
+      "z": -1.89,
+      "r": 0.055
+    }
+  ],
+  "notes": "GTA 6-style subtly restyled (~2.5%) build derived from '1992 Lancia Delta HF Integrale EVO II' by DisneyCars (CC-BY-4.0, CREDITS.md): OEM badges/plates stripped, 3D OpenGrid crests added, unified clearcoat paint & 4 axle-centered spinning wheels. Front axle z 1.181, rear -1.281 (wheelbase 2.462), hub y 0.310."
+}
