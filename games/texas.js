@@ -422,6 +422,7 @@ exports.initGame = function(state, playerCount) {
   }
   state.sessionOver = false;
   state.out = state.chips.map(c => !(c > 0));
+  const stacksIniciales = state.chips.slice(); // antes de ciegas y antes: para el registro de la mano
 
   state.deck = deck;
   state.communityCards = [];
@@ -500,6 +501,7 @@ exports.initGame = function(state, playerCount) {
     state.currentPlayer = (state.currentPlayer + 1) % n;
     if (canAct(state, state.currentPlayer)) break;
   }
+  beginLog(state, stacksIniciales);
   // Short stacks may have gone all-in on the blinds: nobody (or nobody who still has to decide) can act
   advancePhase(state);
 };
@@ -532,7 +534,7 @@ function applyRaiseTo(state, playerIndex, amount) {
   }
 }
 
-exports.handleMove = (data, state, playerIndex) => {
+function handleMoveInner(data, state, playerIndex) {
   if (state.winner !== null) return 'g_game_over';
   if (state.phase === 'showdown') return 'tx_showdown_start_new';
   if (playerIndex !== state.currentPlayer) return 'g_not_your_turn';
@@ -616,6 +618,52 @@ exports.handleMove = (data, state, playerIndex) => {
   }
 
   return 'g_invalid_action';
+}
+
+// ---------- A'LIVE · registro de la mano (para el Entrenador) ----------
+// Cada mano guarda, en un WeakMap (nunca dentro del estado: no puede salir en ninguna vista), lo necesario para
+// reproducirla: fichas iniciales, cartas repartidas y la lista de acciones en el formato del replayer de alive/poquer
+// ({j, c, t, a}). El servidor (alive/entrenador.js) la recoge al terminar la mano con exports.onHandEnd.
+const HAND_LOG = new WeakMap();
+const cardStr = c => (c.rank === '10' ? 'T' : c.rank) + c.suit;
+exports.cardStr = cardStr;
+exports.onHandEnd = null; // (state, log) => void; la pone el servidor
+exports.handLog = state => HAND_LOG.get(state) || null;
+function beginLog(state, stacks) {
+  HAND_LOG.set(state, {
+    stacks: stacks.slice(),
+    dealer: state.dealer, sb: state.smallBlind, bb: state.bigBlind,
+    sbAmt: state.sbAmt, bbAmt: state.bbAmt, anteAmt: state.anteAmt || 0, anteTodosAmt: state.anteTodosAmt || 0,
+    straddleAmt: state.straddleAmt || 0, straddlePlayer: state.straddlePlayer,
+    nivel: state.nivel || 1, handNumber: state.handNumber || 1,
+    hands: state.hands.map(h => h.map(cardStr)),
+    acciones: [], terminada: false,
+  });
+}
+// Acción tal y como la aplicará handleMoveInner, en el formato del replayer.
+function logAction(state, data, pi, pre) {
+  const log = HAND_LOG.get(state); if (!log) return;
+  let action = data && data.action;
+  if (action === undefined && data && (data.pass === true || Object.keys(data).length === 0)) action = pre.currentBet > pre.bet ? 'fold' : 'check';
+  const a = { j: pi, c: pre.phase === 'preflop' ? 'pre' : pre.phase, t: null };
+  if (action === 'fold') a.t = 'fold';
+  else if (action === 'check') a.t = 'check';
+  else if (action === 'call') a.t = 'call';
+  else if (action === 'raise') { a.t = pre.currentBet === 0 ? 'bet' : 'raise'; a.a = data.amount; }
+  else if (action === 'all_in') { a.t = 'allin'; a.a = pre.bet + pre.chips; }
+  if (a.t) log.acciones.push(a);
+}
+exports.handleMove = (data, state, playerIndex) => {
+  const pre = { phase: state.phase, currentBet: state.currentBet, bet: (state.bets || [])[playerIndex] || 0, chips: (state.chips || [])[playerIndex] || 0 };
+  const err = handleMoveInner(data || {}, state, playerIndex);
+  if (!err) {
+    try {
+      logAction(state, data || {}, playerIndex, pre);
+      const log = HAND_LOG.get(state);
+      if (log && !log.terminada && state.winner !== null) { log.terminada = true; if (exports.onHandEnd) exports.onHandEnd(state, log); }
+    } catch (e) { console.error('[texas] registro de la mano:', e && e.message); }
+  }
+  return err;
 };
 
 // Per-player view: show only the player's hole cards

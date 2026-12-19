@@ -21,12 +21,13 @@ const huellaPin = p => crypto.createHmac('sha256', String(process.env.JUEGOS_SEC
 // IP real del cliente detrás del proxy de Render (IP_CABECERA=true-client-ip); si falta, la de express.
 const ipDe = req => { const c = String(process.env.IP_CABECERA || '').toLowerCase(); const v = c && String(req.get(c) || '').split(',')[0].trim(); return v || req.ip || ''; };
 const igual = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
-function quienEs(req) {
-  const m = /^Bearer ([\w.-]{1,40})\.(\d{10})\.([0-9a-f]{64})$/.exec(req.get('authorization') || ''); if (!m) return null;
+function quienPorFicha(ficha) {
+  const m = /^([\w.-]{1,40})\.(\d{10})\.([0-9a-f]{64})$/.exec(String(ficha || '')); if (!m) return null;
   const p = usuarios().get(m[1]); if (!p) return null;
   if (+m[2] < Date.now() / 1000 || !igual(m[3], firmar(m[1] + '.' + m[2] + '.' + huellaPin(p)))) return null; // cambiar el PIN anula las sesiones
   return p;
 }
+function quienEs(req) { const m = /^Bearer (\S+)$/.exec(req.get('authorization') || ''); return m ? quienPorFicha(m[1]) : null; }
 
 // --------- Cartera: mapa en memoria + guardado durable (alive/almacen.js) ---------
 // Revisión ChatGPT 13:58 (P2): cada operación se hace sobre el mapa y SOLO se confirma cuando la instantánea está guardada;
@@ -155,7 +156,7 @@ async function montarAlive(app) {
   R.servidor('servidor_arranca', { version: process.env.RENDER_GIT_COMMIT ? process.env.RENDER_GIT_COMMIT.slice(0, 7) : 'local', estado: storage.cerrada() ? 'cartera_cerrada' : 'ok' });
   process.on('uncaughtExceptionMonitor', e => R.servidor('servidor_excepcion', { msg: String(e && e.message) }));
   // Apagado ordenado (Render da ~30 s): termina la cola de la cartera antes de salir.
-  process.once('SIGTERM', () => { cola.finally(() => process.exit(0)); setTimeout(() => process.exit(0), 25000); });
+  process.once('SIGTERM', () => { Promise.allSettled([cola, globalThis.aliveEntrenadorFlush && globalThis.aliveEntrenadorFlush()]).finally(() => process.exit(0)); setTimeout(() => process.exit(0), 25000); });
 
   // ---- Registro: POST con freno por IP, por usuario y global; el usuario sale de la sesión, nunca del móvil ----
   const cors = (req, res, next) => { res.set('Access-Control-Allow-Origin', '*'); res.set('Access-Control-Allow-Headers', 'content-type, authorization'); if (req.method === 'OPTIONS') return res.sendStatus(204); next(); };
@@ -211,8 +212,10 @@ async function montarAlive(app) {
       res.status(r.status).json(r.d);
     } catch (e) { console.error('[cartera]', e); R.servidor('cartera_excepcion', { msg: String(e && e.message) }); res.status(500).json({ error: 'Error de la cartera: no se ha hecho nada' }); }
   });
+  // Entrenador Nexa: registro de manos de Texas, API de sesiones y /entrenador/ (solo con PIN)
+  require('./entrenador-servidor').montar(app, express, { quienPorFicha, ipDe });
   // Póker de A'LIVE (copia de v01/app/poquer): /poquer/
   app.use('/poquer', express.static(path.join(__dirname, 'poquer'), { setHeaders: (res, f) => res.setHeader('Cache-Control', /\/emotes\//.test(f) ? 'public, max-age=2592000, immutable' : 'no-cache') }));
   console.log('[alive] cartera y póker montados;', usuarios().size, 'personas');
 }
-module.exports = { montarAlive };
+module.exports = { montarAlive, quienPorFicha };
